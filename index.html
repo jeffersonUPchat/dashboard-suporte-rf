@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Métricas de Atendimento - Suporte | RF Connect</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar / Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-badge">RF</div>
+        <div>
+          <h1>Métricas de Atendimento — Suporte</h1>
+          <p class="subtitle">Painel analítico completo • Recebidos vs Iniciados • Mapa de Calor &amp; SLA</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="statusBadge" class="status-pill status-demo">Modo Demo</span>
+        <button id="btnToggleDemo" class="btn btn-secondary" type="button" title="Alternar entre Modo Demo e API Real">
+          Alternar Demo / Real
+        </button>
+        <button id="btnRefresh" class="btn btn-primary" type="button">
+          ↻ Atualizar
+        </button>
+      </div>
+    </header>
+
+    <!-- Global Filters Bar -->
+    <section class="filters-bar card">
+      <div class="filter-group">
+        <label for="filterPeriod">Período</label>
+        <select id="filterPeriod">
+          <option value="7">Últimos 7 dias</option>
+          <option value="15">Últimos 15 dias</option>
+          <option value="30">Últimos 30 dias</option>
+          <option value="custom">Personalizado</option>
+        </select>
+      </div>
+
+      <div id="customDateWrap" class="filter-group filter-dates hidden">
+        <div>
+          <label for="dateStart">Início</label>
+          <input type="date" id="dateStart" />
+        </div>
+        <div>
+          <label for="dateEnd">Fim</label>
+          <input type="date" id="dateEnd" />
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label for="filterSector">Setor / Distribuição</label>
+        <select id="filterSector">
+          <option value="suporte" selected>suporte</option>
+          <option value="todos">Todos os setores</option>
+        </select>
+      </div>
+
+      <div class="filter-group filter-users-group">
+        <label>Colaboradores Pré-selecionados (<span id="selectedUsersCount">14</span>)</label>
+        <div class="users-dropdown-wrap">
+          <button id="btnUsersDropdown" class="btn-select" type="button">
+            Selecionar colaboradores ▾
+          </button>
+          <div id="usersDropdownMenu" class="users-dropdown-menu hidden">
+            <div class="users-dropdown-actions">
+              <button id="btnSelectAllUsers" type="button">Marcar todos</button>
+              <button id="btnSelectDefaultUsers" type="button">Padrão Suporte (14)</button>
+              <button id="btnClearUsers" type="button">Limpar</button>
+            </div>
+            <div id="usersCheckboxList" class="users-checkbox-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Block 1: KPIs (Itens 01, 02, 03 e 06) -->
+    <section class="kpi-sections">
+      <!-- Linha 1: Recebidos (Item 01) -->
+      <div class="kpi-row-group">
+        <div class="section-header-inline">
+          <h2>01 • Atendimentos Recebidos (Receptivo)</h2>
+          <span class="hint-tag">Em andamento contabilizado no mesmo filtro e período</span>
+        </div>
+        <div class="kpi-grid kpi-grid-3">
+          <article class="kpi-card kpi-blue">
+            <span class="kpi-label">Total Recebidos</span>
+            <strong id="kpiRecTotal" class="kpi-value">0</strong>
+            <span class="kpi-sub">Entrada via fila / cliente</span>
+          </article>
+          <article class="kpi-card kpi-green">
+            <span class="kpi-label">Recebidos Encerrados</span>
+            <strong id="kpiRecClosed" class="kpi-value">0</strong>
+            <span class="kpi-sub">Finalizados no período</span>
+          </article>
+          <article class="kpi-card kpi-amber">
+            <span class="kpi-label">Recebidos em Andamento</span>
+            <strong id="kpiRecOpen" class="kpi-value">0</strong>
+            <span class="kpi-sub">Abertos no filtro selecionado</span>
+          </article>
+        </div>
+      </div>
+
+      <!-- Linha 2: Iniciados Ativamente (Item 02) -->
+      <div class="kpi-row-group">
+        <div class="section-header-inline">
+          <h2>02 • Atendimentos Iniciados Ativamente</h2>
+          <span class="hint-tag">Iniciados diretamente pelos colaboradores</span>
+        </div>
+        <div class="kpi-grid kpi-grid-3">
+          <article class="kpi-card kpi-purple">
+            <span class="kpi-label">Total Iniciados</span>
+            <strong id="kpiIniTotal" class="kpi-value">0</strong>
+            <span class="kpi-sub">Contato ativo da equipe</span>
+          </article>
+          <article class="kpi-card kpi-green">
+            <span class="kpi-label">Iniciados Encerrados</span>
+            <strong id="kpiIniClosed" class="kpi-value">0</strong>
+            <span class="kpi-sub">Finalizados no período</span>
+          </article>
+          <article class="kpi-card kpi-amber">
+            <span class="kpi-label">Iniciados em Andamento</span>
+            <strong id="kpiIniOpen" class="kpi-value">0</strong>
+            <span class="kpi-sub">Abertos no filtro selecionado</span>
+          </article>
+        </div>
+      </div>
+
+      <!-- Linha 3: Tempos Médios (Itens 03 e 06) -->
+      <div class="kpi-row-group">
+        <div class="section-header-inline">
+          <h2>03 &amp; 06 • Indicadores de Tempo (hh:mm:ss)</h2>
+          <span class="hint-tag">Desconsidera respostas automáticas do sistema</span>
+        </div>
+        <div class="kpi-grid kpi-grid-3">
+          <article class="kpi-card kpi-cyan">
+            <span class="kpi-label">TMPR Médio</span>
+            <strong id="kpiTmprAvg" class="kpi-value">00:00:00</strong>
+            <span class="kpi-sub">Tempo Médio de Primeira Resposta</span>
+          </article>
+          <article class="kpi-card kpi-indigo">
+            <span class="kpi-label">TTMA Médio</span>
+            <strong id="kpiTtmaAvg" class="kpi-value">00:00:00</strong>
+            <span class="kpi-sub">Tempo Total Médio de Atendimento</span>
+          </article>
+          <article class="kpi-card kpi-pink">
+            <span class="kpi-label">Tempo Médio Entre Respostas</span>
+            <strong id="kpiTmrTurnsAvg" class="kpi-value">00:00:00</strong>
+            <span class="kpi-sub">Aguardo médio do cliente por turno</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Block 2 & 4: Volume por Horário 00h-23h (Item 04) + Distribuição TMPR (Item 07) -->
+    <section class="charts-row">
+      <!-- Item 04 -->
+      <article class="card panel-card">
+        <div class="panel-header">
+          <div>
+            <h3>04 • Volume de Atendimento por Horário (00h–23h)</h3>
+            <p class="panel-sub">Eixo horizontal fixo das 24 horas do dia</p>
+          </div>
+          <div class="segmented-control" role="group" aria-label="Modo de exibição por horário">
+            <button id="btnHourlySum" class="seg-btn active" type="button">Acumulado</button>
+            <button id="btnHourlyAvg" class="seg-btn" type="button">Média / Dia</button>
+          </div>
+        </div>
+        <div id="hourlyChartContainer" class="bar-chart-vertical"></div>
+      </article>
+
+      <!-- Item 07 -->
+      <article class="card panel-card">
+        <div class="panel-header">
+          <div>
+            <h3>07 • Distribuição dos Tempos de Primeira Resposta</h3>
+            <p class="panel-sub">Meta de primeira resposta: &lt; 5 minutos</p>
+          </div>
+          <div class="sla-badges">
+            <span id="slaWithinBadge" class="sla-pill sla-ok">Dentro da meta (&lt;5m): 0%</span>
+            <span id="slaOutsideBadge" class="sla-pill sla-bad">Fora da meta (≥5m): 0%</span>
+          </div>
+        </div>
+        <div id="tmprRangesContainer" class="tmpr-ranges-list"></div>
+      </article>
+    </section>
+
+    <!-- Block 3: Mapa de Calor Dia da Semana x Horário (Item 05) -->
+    <section class="card panel-card">
+      <div class="panel-header">
+        <div>
+          <h3>05 • Mapa de Calor — Atendimentos por Dia da Semana e Horário</h3>
+          <p class="panel-sub">Concentração de atendimentos recebidos no período selecionado (24 horas × 7 dias)</p>
+        </div>
+        <div class="heatmap-legend">
+          <span>Menor</span>
+          <div class="legend-scale">
+            <i style="background: rgba(124, 58, 237, 0.08)"></i>
+            <i style="background: rgba(124, 58, 237, 0.28)"></i>
+            <i style="background: rgba(124, 58, 237, 0.50)"></i>
+            <i style="background: rgba(168, 85, 247, 0.72)"></i>
+            <i style="background: rgba(236, 72, 153, 0.90)"></i>
+          </div>
+          <span>Maior</span>
+        </div>
+      </div>
+      <div id="heatmapContainer" class="heatmap-wrapper"></div>
+    </section>
+
+    <!-- Block 5: Desempenho por Atendente (Itens 03 e 08) -->
+    <section class="performance-row">
+      <article class="card panel-card table-panel">
+        <div class="panel-header">
+          <div>
+            <h3>08 • Desempenho por Atendente &amp; Filtro de Distribuição</h3>
+            <p class="panel-sub">Recebidos, iniciados ativamente, participação e tempos em hh:mm:ss</p>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="perf-table">
+            <thead>
+              <tr>
+                <th>Atendente</th>
+                <th class="num">Recebidos</th>
+                <th class="num">Iniciados</th>
+                <th class="num">Total Geral</th>
+                <th class="num">% Part.</th>
+                <th class="num">TTMA Médio</th>
+                <th class="num">TMPR Médio</th>
+                <th class="num">Entre Respostas</th>
+              </tr>
+            </thead>
+            <tbody id="perfTableBody"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="card panel-card bars-panel">
+        <div class="panel-header">
+          <div>
+            <h3>Comparativo por Atendente (Recebidos × Iniciados)</h3>
+            <p class="panel-sub">Barras horizontais com % de participação</p>
+          </div>
+          <div class="stacked-legend">
+            <span><i class="dot dot-rec"></i> Recebidos</span>
+            <span><i class="dot dot-ini"></i> Iniciados</span>
+          </div>
+        </div>
+        <div id="agentBarsContainer" class="agent-bars-list"></div>
+      </article>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
