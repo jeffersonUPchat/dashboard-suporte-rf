@@ -1,51 +1,56 @@
 {
   "manifestVersion": 1,
   "id": "upchat.dashboard-suporte-rf",
-  "name": "Métricas de Atendimento - Suporte",
   "version": "1.0.0",
-  "description": "Dashboard analítico completo para o setor de Suporte: atendimentos recebidos vs iniciados ativamente, curva horária fixa (00h–23h), mapa de calor semanal, distribuição de TMPR por faixas e desempenho consolidado por atendente.",
+  "sdk": "1.x",
+  "name": "Métricas de Atendimento - Suporte",
+  "description": "Dashboard analítico interativo do setor de Suporte: recebidos vs iniciados, curva horária 00h–23h, mapa de calor semanal, distribuição de TMPR e desempenho por atendente.",
   "author": {
-    "name": "RF Connect / UpChat"
+    "name": "Jefferson"
   },
-  "contributions": {
-    "pages": [
-      {
-        "id": "dashboard-suporte",
-        "label": "Dashboard Suporte",
-        "url": "index.html"
-      }
-    ]
-  },
-  "configspec": [
+  "icon": "icone.svg",
+  "config": [
+    {
+      "key": "mcpToken",
+      "label": "Token MCP da instância",
+      "type": "secret",
+      "required": false,
+      "help": "Token Bearer MCP da instância UpChat para carregar os cubos analíticos reais (Chathistory, Agentstmrstats e Agentstmprstats)."
+    },
     {
       "key": "apiUrl",
       "label": "Endereço da instância (opcional)",
-      "help": "URL base da instância UpChat. Ex.: https://rfconnect.atenderbem.com. Deixe vazio para usar o domínio atual.",
       "type": "url",
-      "required": false
-    },
-    {
-      "key": "apiKey",
-      "label": "Token / Chave de API (Bearer ou API Key)",
-      "help": "Chave ou token de acesso para consultar os dados e cubos da instância.",
-      "type": "secret",
-      "required": false
+      "required": false,
+      "help": "URL base da instância UpChat. Ex.: https://rfconnect.atenderbem.com. Deixe vazio para usar o domínio atual."
     },
     {
       "key": "setorPadrao",
       "label": "Filtro de distribuição padrão",
-      "help": "Filtro aplicado por padrão ao abrir o painel.",
       "type": "string",
       "default": "suporte",
-      "required": false
+      "required": false,
+      "help": "Filtro de distribuição aplicado por padrão ao abrir o painel."
     },
     {
       "key": "demo",
       "label": "Modo demonstração",
-      "help": "Exibe dados simulados realistas para validação de layout e testes locais.",
       "type": "boolean",
       "default": false,
-      "required": false
+      "required": false,
+      "help": "Exibe dados simulados realistas para apresentação ou validação de layout."
+    }
+  ],
+  "contributions": [
+    {
+      "id": "dashboardSuporteRf",
+      "type": "topMenu",
+      "title": "Dashboard Suporte",
+      "icon": "icone.svg",
+      "presentation": {
+        "mode": "fullscreen"
+      },
+      "url": "index.html"
     }
   ]
 }

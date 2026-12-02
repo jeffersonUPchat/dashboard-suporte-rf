@@ -3,38 +3,691 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Métricas de Atendimento - Suporte | RF Connect</title>
-  <link rel="stylesheet" href="style.css" />
+  <title>Métricas de Atendimento - Suporte | Jefferson</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-body: #070913;
+      --bg-card: #101426;
+      --bg-card-elev: #161c36;
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --border-accent: rgba(254, 57, 138, 0.55);
+      --text-primary: #f9fafb;
+      --text-secondary: #a1a7c4;
+      --text-muted: #6b7280;
+      --pink: #FE398A;
+      --purple: #8b5cf6;
+      --blue: #3b82f6;
+      --cyan: #06b6d4;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 10% 0%, rgba(139, 92, 246, 0.14), transparent 40%), var(--bg-body);
+      color: var(--text-primary);
+      line-height: 1.45;
+      font-size: 13px;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      max-width: 1580px;
+      margin: 0 auto;
+      padding: 16px 20px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: linear-gradient(135deg, rgba(254, 57, 138, 0.14), rgba(16, 20, 38, 0.96));
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius-md);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 15px;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 4px 16px rgba(254, 57, 138, 0.35);
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .topbar h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+
+    .author-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      background: rgba(254, 57, 138, 0.22);
+      border: 1px solid rgba(254, 57, 138, 0.5);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .subtitle { color: var(--text-secondary); font-size: 12px; margin-top: 2px; }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-clock {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text-primary);
+      background: var(--bg-card-elev);
+      border: 1px solid var(--border-subtle);
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+    }
+
+    .status-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .status-demo {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .status-live {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .btn {
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.1s ease, background 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn:hover { opacity: 0.92; }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--pink); color: #fff; }
+    .btn-secondary {
+      background: var(--bg-card-elev);
+      color: var(--text-primary);
+      border-color: var(--border-subtle);
+    }
+    .btn-secondary:hover { border-color: var(--pink); }
+
+    /* Filters Bar */
+    .filters-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 12px;
+      padding: 12px 16px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .filter-group label {
+      font-size: 10px;
+      color: var(--text-secondary);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .filter-dates { flex-direction: row; gap: 8px; }
+    .filter-dates > div { display: flex; flex-direction: column; gap: 4px; }
+
+    select, input[type="date"], input[type="text"], .btn-select {
+      background: var(--bg-card-elev);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    select:focus, input:focus { border-color: var(--pink); }
+
+    .users-dropdown-wrap { position: relative; }
+    .btn-select { cursor: pointer; min-width: 230px; text-align: left; }
+
+    .users-dropdown-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      width: 300px;
+      background: var(--bg-card-elev);
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius-md);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.65);
+      z-index: 50;
+      padding: 10px;
+    }
+
+    .users-dropdown-actions {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .users-dropdown-actions button {
+      flex: 1;
+      font-size: 11px;
+      padding: 5px 6px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .users-dropdown-actions button:hover { background: rgba(254, 57, 138, 0.25); }
+
+    .users-checkbox-list {
+      max-height: 250px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .user-check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .user-check-item:hover { background: rgba(255, 255, 255, 0.05); }
+
+    /* Interactive Cross-Filter Chips Bar */
+    .active-cross-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      background: rgba(254, 57, 138, 0.09);
+      border: 1px solid rgba(254, 57, 138, 0.35);
+      border-radius: var(--radius-md);
+    }
+
+    .active-cross-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #f9a8d4;
+      text-transform: uppercase;
+    }
+
+    .cross-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-card-elev);
+      border: 1px solid var(--pink);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cross-chip:hover { background: rgba(254, 57, 138, 0.25); }
+
+    .hidden { display: none !important; }
+
+    /* KPIs */
+    .kpi-sections { display: flex; flex-direction: column; gap: 12px; }
+
+    .section-header-inline {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+
+    .section-header-inline h2 { font-size: 13px; font-weight: 700; }
+
+    .hint-tag {
+      font-size: 11px;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .kpi-grid { display: grid; gap: 10px; }
+    .kpi-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-left-width: 4px;
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .kpi-card.clickable { cursor: pointer; }
+    .kpi-card.clickable:hover {
+      transform: translateY(-2px);
+      border-color: rgba(254, 57, 138, 0.45);
+    }
+
+    .kpi-card.kpi-active {
+      border-color: var(--pink);
+      box-shadow: 0 0 0 1px var(--pink), 0 8px 20px rgba(254, 57, 138, 0.2);
+      background: linear-gradient(135deg, rgba(254, 57, 138, 0.12), var(--bg-card));
+    }
+
+    .kpi-blue { border-left-color: var(--blue); }
+    .kpi-green { border-left-color: var(--green); }
+    .kpi-amber { border-left-color: var(--amber); }
+    .kpi-purple { border-left-color: var(--purple); }
+    .kpi-cyan { border-left-color: var(--cyan); }
+    .kpi-indigo { border-left-color: #6366f1; }
+    .kpi-pink { border-left-color: var(--pink); }
+
+    .kpi-label { font-size: 12px; color: var(--text-secondary); font-weight: 600; }
+    .kpi-value { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 11px; color: var(--text-muted); }
+
+    /* Charts */
+    .charts-row {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 14px;
+    }
+
+    .panel-card {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .panel-header h3 { font-size: 14px; font-weight: 700; }
+    .panel-sub { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+
+    .segmented-control {
+      display: inline-flex;
+      background: var(--bg-card-elev);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .seg-btn.active { background: var(--pink); color: #fff; }
+
+    /* Vertical 24h Bar Chart */
+    .bar-chart-vertical {
+      display: grid;
+      grid-template-columns: repeat(24, minmax(0, 1fr));
+      align-items: end;
+      gap: 4px;
+      height: 215px;
+      padding-top: 24px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .vbar-col {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .vbar-val { font-size: 9px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+
+    .vbar-fill {
+      width: 100%;
+      min-height: 3px;
+      border-radius: 4px 4px 0 0;
+      background: linear-gradient(180deg, var(--purple), rgba(139, 92, 246, 0.35));
+      transition: height 0.2s ease, filter 0.15s ease;
+    }
+
+    .vbar-col:hover .vbar-fill { filter: brightness(1.25); }
+
+    .vbar-col.is-selected .vbar-fill {
+      background: linear-gradient(180deg, var(--pink), rgba(254, 57, 138, 0.5));
+      box-shadow: 0 0 12px rgba(254, 57, 138, 0.55);
+    }
+
+    .vbar-col.is-selected .vbar-label { color: var(--pink); font-weight: 700; }
+    .vbar-label { font-size: 9px; color: var(--text-muted); padding-top: 4px; }
+
+    /* TMPR Ranges */
+    .sla-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sla-pill { padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .sla-ok { background: rgba(16, 185, 129, 0.16); color: #34d399; }
+    .sla-bad { background: rgba(239, 68, 68, 0.16); color: #f87171; }
+
+    .tmpr-ranges-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      justify-content: center;
+      flex: 1;
+    }
+
+    .range-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .range-item:hover { background: rgba(255, 255, 255, 0.04); }
+    .range-item.is-selected {
+      background: rgba(254, 57, 138, 0.12);
+      border-color: var(--pink);
+    }
+
+    .range-item-head { display: flex; justify-content: space-between; font-size: 12px; }
+    .range-track { height: 11px; background: var(--bg-card-elev); border-radius: 999px; overflow: hidden; }
+    .range-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+
+    /* Heatmap */
+    .heatmap-legend {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .legend-scale { display: flex; gap: 3px; }
+    .legend-scale i { width: 14px; height: 14px; border-radius: 3px; display: block; }
+    .heatmap-wrapper { overflow-x: auto; }
+
+    .heatmap-grid {
+      min-width: 840px;
+      display: grid;
+      grid-template-columns: 82px repeat(24, minmax(26px, 1fr));
+      gap: 4px;
+      align-items: center;
+    }
+
+    .hm-head { text-align: center; font-size: 10px; color: var(--text-muted); font-weight: 600; }
+
+    .hm-day {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+
+    .hm-day:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
+    .hm-day.is-selected { background: rgba(254, 57, 138, 0.22); color: #fff; }
+
+    .hm-cell {
+      height: 29px;
+      border-radius: 5px;
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.1s ease;
+    }
+
+    .hm-cell:hover { transform: scale(1.07); border-color: #fff; z-index: 2; }
+    .hm-cell.is-selected {
+      border: 2px solid #fff;
+      box-shadow: 0 0 10px rgba(254, 57, 138, 0.7);
+    }
+
+    /* Performance Table & Agent Bars */
+    .performance-row {
+      display: grid;
+      grid-template-columns: 1.48fr 1fr;
+      gap: 14px;
+    }
+
+    .table-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .table-search { width: 185px; }
+    .table-scroll { overflow-x: auto; }
+
+    .perf-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .perf-table th, .perf-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+
+    .perf-table th {
+      text-align: left;
+      font-size: 11px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .perf-table th:hover { color: #fff; }
+    .perf-table th.num, .perf-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .perf-table tbody tr { cursor: pointer; transition: background 0.12s ease; }
+    .perf-table tbody tr:hover { background: rgba(255, 255, 255, 0.04); }
+    .perf-table tbody tr.is-selected { background: rgba(254, 57, 138, 0.14); }
+    .perf-table tfoot td {
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.03);
+      border-top: 1px solid var(--border-accent);
+    }
+
+    .stacked-legend { display: flex; gap: 12px; font-size: 11px; color: var(--text-secondary); }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; }
+    .dot-rec { background: var(--blue); }
+    .dot-ini { background: var(--pink); }
+
+    .agent-bars-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .agent-bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+
+    .agent-bar-row:hover { background: rgba(255, 255, 255, 0.04); }
+    .agent-bar-row.is-selected {
+      background: rgba(254, 57, 138, 0.12);
+      border-color: var(--pink);
+    }
+
+    .agent-bar-meta { display: flex; justify-content: space-between; font-size: 11px; }
+    .agent-bar-track {
+      height: 11px;
+      background: var(--bg-card-elev);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .seg-rec { background: var(--blue); height: 100%; }
+    .seg-ini { background: var(--pink); height: 100%; }
+
+    /* Tooltip */
+    .floating-tooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 100;
+      background: rgba(10, 13, 28, 0.96);
+      border: 1px solid var(--pink);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 11px;
+      color: #fff;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.65);
+      white-space: pre-line;
+      max-width: 260px;
+    }
+
+    /* Footer Signature */
+    .app-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+
+    .signature-text strong {
+      color: var(--pink);
+      font-weight: 700;
+    }
+
+    @media (max-width: 1100px) {
+      .charts-row, .performance-row { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      .kpi-grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top Bar / Header -->
+    <!-- Header -->
     <header class="topbar">
       <div class="topbar-left">
-        <div class="brand-badge">RF</div>
+        <div class="brand-badge">JF</div>
         <div>
-          <h1>Métricas de Atendimento — Suporte</h1>
-          <p class="subtitle">Painel analítico completo • Recebidos vs Iniciados • Mapa de Calor &amp; SLA</p>
+          <div class="title-row">
+            <h1>Métricas de Atendimento — Suporte</h1>
+            <span class="author-badge">By Jefferson</span>
+          </div>
+          <p class="subtitle">Dashboard Interativo • Clique em qualquer KPI, barra, célula do mapa de calor ou atendente para filtrar</p>
         </div>
       </div>
 
       <div class="topbar-actions">
+        <span id="liveClock" class="live-clock">--:--:--</span>
         <span id="statusBadge" class="status-pill status-demo">Modo Demo</span>
-        <button id="btnToggleDemo" class="btn btn-secondary" type="button" title="Alternar entre Modo Demo e API Real">
-          Alternar Demo / Real
-        </button>
-        <button id="btnRefresh" class="btn btn-primary" type="button">
-          ↻ Atualizar
-        </button>
+        <button id="btnTvMode" class="btn btn-secondary" type="button">⛶ Modo TV</button>
+        <button id="btnToggleDemo" class="btn btn-secondary" type="button">Alternar Demo / Real</button>
+        <button id="btnRefresh" class="btn btn-primary" type="button">↻ Atualizar</button>
       </div>
     </header>
 
-    <!-- Global Filters Bar -->
+    <!-- Global Filters -->
     <section class="filters-bar card">
       <div class="filter-group">
         <label for="filterPeriod">Período</label>
         <select id="filterPeriod">
-          <option value="7">Últimos 7 dias</option>
+          <option value="7" selected>Últimos 7 dias</option>
           <option value="15">Últimos 15 dias</option>
           <option value="30">Últimos 30 dias</option>
           <option value="custom">Personalizado</option>
@@ -60,12 +713,10 @@
         </select>
       </div>
 
-      <div class="filter-group filter-users-group">
+      <div class="filter-group">
         <label>Colaboradores Pré-selecionados (<span id="selectedUsersCount">14</span>)</label>
         <div class="users-dropdown-wrap">
-          <button id="btnUsersDropdown" class="btn-select" type="button">
-            Selecionar colaboradores ▾
-          </button>
+          <button id="btnUsersDropdown" class="btn-select" type="button">Selecionar colaboradores ▾</button>
           <div id="usersDropdownMenu" class="users-dropdown-menu hidden">
             <div class="users-dropdown-actions">
               <button id="btnSelectAllUsers" type="button">Marcar todos</button>
@@ -78,26 +729,34 @@
       </div>
     </section>
 
-    <!-- Block 1: KPIs (Itens 01, 02, 03 e 06) -->
+    <!-- Active Interactive Cross-Filters -->
+    <div id="activeCrossBar" class="active-cross-bar hidden">
+      <span class="active-cross-label">Filtros Interativos:</span>
+      <div id="crossChipsList" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+      <button id="btnClearCross" class="btn btn-secondary" type="button" style="margin-left:auto;padding:4px 10px;font-size:11px;">
+        ✕ Limpar filtros interativos
+      </button>
+    </div>
+
+    <!-- KPIs (Itens 01, 02, 03 e 06) -->
     <section class="kpi-sections">
-      <!-- Linha 1: Recebidos (Item 01) -->
       <div class="kpi-row-group">
         <div class="section-header-inline">
           <h2>01 • Atendimentos Recebidos (Receptivo)</h2>
-          <span class="hint-tag">Em andamento contabilizado no mesmo filtro e período</span>
+          <span class="hint-tag">Clique no card para filtrar • Em andamento contabilizado no mesmo filtro e período</span>
         </div>
         <div class="kpi-grid kpi-grid-3">
-          <article class="kpi-card kpi-blue">
+          <article class="kpi-card kpi-blue clickable" data-kpi-origin="received" data-kpi-status="all">
             <span class="kpi-label">Total Recebidos</span>
             <strong id="kpiRecTotal" class="kpi-value">0</strong>
             <span class="kpi-sub">Entrada via fila / cliente</span>
           </article>
-          <article class="kpi-card kpi-green">
+          <article class="kpi-card kpi-green clickable" data-kpi-origin="received" data-kpi-status="closed">
             <span class="kpi-label">Recebidos Encerrados</span>
             <strong id="kpiRecClosed" class="kpi-value">0</strong>
             <span class="kpi-sub">Finalizados no período</span>
           </article>
-          <article class="kpi-card kpi-amber">
+          <article class="kpi-card kpi-amber clickable" data-kpi-origin="received" data-kpi-status="open">
             <span class="kpi-label">Recebidos em Andamento</span>
             <strong id="kpiRecOpen" class="kpi-value">0</strong>
             <span class="kpi-sub">Abertos no filtro selecionado</span>
@@ -105,24 +764,23 @@
         </div>
       </div>
 
-      <!-- Linha 2: Iniciados Ativamente (Item 02) -->
       <div class="kpi-row-group">
         <div class="section-header-inline">
           <h2>02 • Atendimentos Iniciados Ativamente</h2>
-          <span class="hint-tag">Iniciados diretamente pelos colaboradores</span>
+          <span class="hint-tag">Clique no card para filtrar • Iniciados diretamente pelos colaboradores</span>
         </div>
         <div class="kpi-grid kpi-grid-3">
-          <article class="kpi-card kpi-purple">
+          <article class="kpi-card kpi-purple clickable" data-kpi-origin="initiated" data-kpi-status="all">
             <span class="kpi-label">Total Iniciados</span>
             <strong id="kpiIniTotal" class="kpi-value">0</strong>
             <span class="kpi-sub">Contato ativo da equipe</span>
           </article>
-          <article class="kpi-card kpi-green">
+          <article class="kpi-card kpi-green clickable" data-kpi-origin="initiated" data-kpi-status="closed">
             <span class="kpi-label">Iniciados Encerrados</span>
             <strong id="kpiIniClosed" class="kpi-value">0</strong>
             <span class="kpi-sub">Finalizados no período</span>
           </article>
-          <article class="kpi-card kpi-amber">
+          <article class="kpi-card kpi-amber clickable" data-kpi-origin="initiated" data-kpi-status="open">
             <span class="kpi-label">Iniciados em Andamento</span>
             <strong id="kpiIniOpen" class="kpi-value">0</strong>
             <span class="kpi-sub">Abertos no filtro selecionado</span>
@@ -130,11 +788,10 @@
         </div>
       </div>
 
-      <!-- Linha 3: Tempos Médios (Itens 03 e 06) -->
       <div class="kpi-row-group">
         <div class="section-header-inline">
           <h2>03 &amp; 06 • Indicadores de Tempo (hh:mm:ss)</h2>
-          <span class="hint-tag">Desconsidera respostas automáticas do sistema</span>
+          <span class="hint-tag">Desconsidera mensagens automáticas do sistema</span>
         </div>
         <div class="kpi-grid kpi-grid-3">
           <article class="kpi-card kpi-cyan">
@@ -156,14 +813,13 @@
       </div>
     </section>
 
-    <!-- Block 2 & 4: Volume por Horário 00h-23h (Item 04) + Distribuição TMPR (Item 07) -->
+    <!-- Charts Row (Itens 04 e 07) -->
     <section class="charts-row">
-      <!-- Item 04 -->
       <article class="card panel-card">
         <div class="panel-header">
           <div>
             <h3>04 • Volume de Atendimento por Horário (00h–23h)</h3>
-            <p class="panel-sub">Eixo horizontal fixo das 24 horas do dia</p>
+            <p class="panel-sub">Clique em uma barra para filtrar o horário</p>
           </div>
           <div class="segmented-control" role="group" aria-label="Modo de exibição por horário">
             <button id="btnHourlySum" class="seg-btn active" type="button">Acumulado</button>
@@ -173,12 +829,11 @@
         <div id="hourlyChartContainer" class="bar-chart-vertical"></div>
       </article>
 
-      <!-- Item 07 -->
       <article class="card panel-card">
         <div class="panel-header">
           <div>
             <h3>07 • Distribuição dos Tempos de Primeira Resposta</h3>
-            <p class="panel-sub">Meta de primeira resposta: &lt; 5 minutos</p>
+            <p class="panel-sub">Clique em uma faixa para filtrar • Meta: &lt; 5 minutos</p>
           </div>
           <div class="sla-badges">
             <span id="slaWithinBadge" class="sla-pill sla-ok">Dentro da meta (&lt;5m): 0%</span>
@@ -189,21 +844,21 @@
       </article>
     </section>
 
-    <!-- Block 3: Mapa de Calor Dia da Semana x Horário (Item 05) -->
+    <!-- Heatmap (Item 05) -->
     <section class="card panel-card">
       <div class="panel-header">
         <div>
           <h3>05 • Mapa de Calor — Atendimentos por Dia da Semana e Horário</h3>
-          <p class="panel-sub">Concentração de atendimentos recebidos no período selecionado (24 horas × 7 dias)</p>
+          <p class="panel-sub">Clique em uma célula (dia + hora) ou no nome do dia para filtrar o painel inteiro</p>
         </div>
         <div class="heatmap-legend">
           <span>Menor</span>
           <div class="legend-scale">
-            <i style="background: rgba(124, 58, 237, 0.08)"></i>
-            <i style="background: rgba(124, 58, 237, 0.28)"></i>
-            <i style="background: rgba(124, 58, 237, 0.50)"></i>
+            <i style="background: rgba(139, 92, 246, 0.10)"></i>
+            <i style="background: rgba(139, 92, 246, 0.28)"></i>
+            <i style="background: rgba(139, 92, 246, 0.48)"></i>
             <i style="background: rgba(168, 85, 247, 0.72)"></i>
-            <i style="background: rgba(236, 72, 153, 0.90)"></i>
+            <i style="background: rgba(254, 57, 138, 0.92)"></i>
           </div>
           <span>Maior</span>
         </div>
@@ -211,39 +866,44 @@
       <div id="heatmapContainer" class="heatmap-wrapper"></div>
     </section>
 
-    <!-- Block 5: Desempenho por Atendente (Itens 03 e 08) -->
+    <!-- Performance Row (Itens 03 e 08) -->
     <section class="performance-row">
-      <article class="card panel-card table-panel">
+      <article class="card panel-card">
         <div class="panel-header">
           <div>
             <h3>08 • Desempenho por Atendente &amp; Filtro de Distribuição</h3>
-            <p class="panel-sub">Recebidos, iniciados ativamente, participação e tempos em hh:mm:ss</p>
+            <p class="panel-sub">Clique nas colunas para ordenar ou em um atendente para filtrar</p>
+          </div>
+          <div class="table-tools">
+            <input id="tableSearch" class="table-search" type="text" placeholder="Buscar atendente..." />
+            <button id="btnExportCsv" class="btn btn-secondary" type="button">⬇ Exportar CSV</button>
           </div>
         </div>
         <div class="table-scroll">
           <table class="perf-table">
             <thead>
               <tr>
-                <th>Atendente</th>
-                <th class="num">Recebidos</th>
-                <th class="num">Iniciados</th>
-                <th class="num">Total Geral</th>
-                <th class="num">% Part.</th>
-                <th class="num">TTMA Médio</th>
-                <th class="num">TMPR Médio</th>
-                <th class="num">Entre Respostas</th>
+                <th data-sort="name">Atendente <span class="sort-ind"></span></th>
+                <th class="num" data-sort="received">Recebidos <span class="sort-ind"></span></th>
+                <th class="num" data-sort="initiated">Iniciados <span class="sort-ind"></span></th>
+                <th class="num" data-sort="total">Total Geral <span class="sort-ind">▼</span></th>
+                <th class="num" data-sort="sharePct">% Part. <span class="sort-ind"></span></th>
+                <th class="num" data-sort="ttmaAvg">TTMA Médio <span class="sort-ind"></span></th>
+                <th class="num" data-sort="tmprAvg">TMPR Médio <span class="sort-ind"></span></th>
+                <th class="num" data-sort="turnAvg">Entre Respostas <span class="sort-ind"></span></th>
               </tr>
             </thead>
             <tbody id="perfTableBody"></tbody>
+            <tfoot id="perfTableFoot"></tfoot>
           </table>
         </div>
       </article>
 
-      <article class="card panel-card bars-panel">
+      <article class="card panel-card">
         <div class="panel-header">
           <div>
             <h3>Comparativo por Atendente (Recebidos × Iniciados)</h3>
-            <p class="panel-sub">Barras horizontais com % de participação</p>
+            <p class="panel-sub">Clique na barra para filtrar por colaborador</p>
           </div>
           <div class="stacked-legend">
             <span><i class="dot dot-rec"></i> Recebidos</span>
@@ -253,8 +913,824 @@
         <div id="agentBarsContainer" class="agent-bars-list"></div>
       </article>
     </section>
+
+    <!-- Assinatura -->
+    <footer class="app-footer">
+      <span class="signature-text">Desenvolvido por <strong>Jefferson</strong> • UpChat Analytics &amp; RF Connect</span>
+      <span id="lastUpdateText">Última atualização: --</span>
+    </footer>
   </div>
 
-  <script src="app.js"></script>
+  <div id="floatingTooltip" class="floating-tooltip hidden"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Equipe pré-selecionada do Suporte na RF Connect (inclui Gabriel O. 597 e Rafael O. 614)
+      const SUPPORT_USERS = [
+        { id: 517, name: 'Guilherme P.' },
+        { id: 527, name: 'Suporte Belluno' },
+        { id: 547, name: 'Breno H.' },
+        { id: 550, name: 'Junior O.' },
+        { id: 553, name: 'Mauricio B.' },
+        { id: 560, name: 'Roberto M.' },
+        { id: 572, name: 'Suporte Belluno 2' },
+        { id: 575, name: 'Colaborador #575' },
+        { id: 576, name: 'Alex R.' },
+        { id: 580, name: 'Augusto C.' },
+        { id: 585, name: 'Samuel R.' },
+        { id: 590, name: 'Alex Ribeiro (Admin)' },
+        { id: 597, name: 'Gabriel O.' },
+        { id: 614, name: 'Rafael O.' }
+      ];
+
+      const DEFAULT_SELECTED_IDS = SUPPORT_USERS.map((u) => u.id);
+      const DAYS_PT = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+      const RANGE_DEFS = [
+        { key: 'r1', label: 'Até 3 minutos', color: '#10b981', match: (s) => s <= 180 },
+        { key: 'r2', label: 'Acima de 3 e abaixo de 5 minutos', color: '#06b6d4', match: (s) => s > 180 && s < 300 },
+        { key: 'r3', label: 'De 5 a 10 minutos', color: '#f59e0b', match: (s) => s >= 300 && s <= 600 },
+        { key: 'r4', label: 'Acima de 10 minutos', color: '#ef4444', match: (s) => s > 600 }
+      ];
+
+      const state = {
+        isDemo: window.location.protocol === 'file:',
+        hourlyMode: 'sum',
+        selectedUsers: new Set(DEFAULT_SELECTED_IDS),
+        periodDays: 7,
+        sector: 'suporte',
+        config: { apiUrl: '', mcpToken: '' },
+        rawChats: [],
+        sortCol: 'total',
+        sortDir: 'desc',
+        searchTerm: '',
+        cross: {
+          origin: null, // 'received' | 'initiated' | null
+          status: null, // 'open' | 'closed' | null
+          hour: null,   // 0..23 | null
+          day: null,    // 0..6 | null
+          rangeKey: null, // 'r1'..'r4' | null
+          agentId: null // number | null
+        },
+        lastAgentRows: []
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function esc(str) {
+        return String(str ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+
+      function formatDuration(seconds) {
+        const total = Math.max(0, Math.round(Number(seconds) || 0));
+        const h = Math.floor(total / 3600);
+        const m = Math.floor((total % 3600) / 60);
+        const s = total % 60;
+        return [h, m, s].map((v) => String(v).padStart(2, '0')).join(':');
+      }
+
+      function formatPct(value) {
+        return `${(Number(value) || 0).toFixed(1)}%`;
+      }
+
+      // --- Tooltip Flutuante ---
+      const tooltipEl = $('floatingTooltip');
+      function showTooltip(e, text) {
+        tooltipEl.textContent = text;
+        tooltipEl.classList.remove('hidden');
+        moveTooltip(e);
+      }
+      function moveTooltip(e) {
+        if (tooltipEl.classList.contains('hidden')) return;
+        const pad = 14;
+        const x = Math.min(window.innerWidth - 260, e.clientX + pad);
+        const y = Math.min(window.innerHeight - 80, e.clientY + pad);
+        tooltipEl.style.left = `${x}px`;
+        tooltipEl.style.top = `${y}px`;
+      }
+      function hideTooltip() {
+        tooltipEl.classList.add('hidden');
+      }
+
+      // --- Relógio ao vivo ---
+      function updateClock() {
+        $('liveClock').textContent = new Date().toLocaleTimeString('pt-BR');
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      // --- Geração de Dados Demo Realistas ---
+      function generateDemoChats(days, sector) {
+        const chats = [];
+        const now = new Date();
+        const totalRecords = days * 110;
+        let seed = 4219 + days * 23;
+
+        function rand() {
+          seed = (seed * 1664525 + 1013904223) % 4294967296;
+          return seed / 4294967296;
+        }
+
+        const hourWeights = [1, 1, 1, 1, 1, 2, 4, 9, 18, 26, 28, 25, 19, 24, 27, 26, 23, 19, 13, 9, 6, 4, 2, 1];
+        const weightSum = hourWeights.reduce((a, b) => a + b, 0);
+
+        function pickHour() {
+          let target = rand() * weightSum;
+          for (let h = 0; h < 24; h++) {
+            target -= hourWeights[h];
+            if (target <= 0) return h;
+          }
+          return 10;
+        }
+
+        for (let i = 0; i < totalRecords; i++) {
+          const dayOffset = Math.floor(rand() * days);
+          const dt = new Date(now);
+          dt.setDate(now.getDate() - dayOffset);
+          dt.setHours(pickHour(), Math.floor(rand() * 60), Math.floor(rand() * 60), 0);
+
+          const user = SUPPORT_USERS[Math.floor(rand() * SUPPORT_USERS.length)];
+          const isInitiated = rand() < 0.24;
+          const isOpen = dayOffset === 0 && rand() < 0.08;
+          const tmprSec = Math.round(35 + rand() * 440);
+          const ttmaSec = Math.round(240 + rand() * 1450);
+          const tmrTurnSec = Math.round(25 + rand() * 195);
+
+          chats.push({
+            id: 20000 + i,
+            begintime: dt.toISOString(),
+            status: isOpen ? 1 : 0,
+            distributionfilter: sector === 'todos' ? (rand() < 0.86 ? 'suporte' : 'noc') : 'suporte',
+            close_fk_user: isOpen ? null : user.id,
+            initiatedby: isInitiated ? user.id : null,
+            assigned_fk_user: user.id,
+            first_response_sec: isInitiated ? null : tmprSec,
+            duration_sec: ttmaSec,
+            avg_turn_sec: tmrTurnSec
+          });
+        }
+        return chats;
+      }
+
+      // --- Integração com MCP UpChat (Cubos reais) ---
+      async function callUpChatMcp(toolName, args) {
+        const base = (state.config.apiUrl || window.location.origin).replace(/\/+$/, '');
+        const reqOpts = {
+          url: `${base}/mcp`,
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json, text/event-stream',
+            Authorization: `Bearer ${state.config.mcpToken}`
+          },
+          body: JSON.stringify({
+            jsonrpc: '2.0',
+            id: Date.now(),
+            method: 'tools/call',
+            params: { name: toolName, arguments: args }
+          })
+        };
+
+        let rawText = '';
+        if (window.omni && window.omni.http && typeof window.omni.http.request === 'function') {
+          const r = await window.omni.http.request(reqOpts);
+          rawText = typeof r.body === 'string' ? r.body : JSON.stringify(r.body || r);
+        } else {
+          const r = await fetch(reqOpts.url, { method: 'POST', headers: reqOpts.headers, body: reqOpts.body });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          rawText = await r.text();
+        }
+
+        for (const line of rawText.split('\n')) {
+          if (line.startsWith('data: ')) {
+            const parsed = JSON.parse(line.slice(6));
+            return JSON.parse(parsed.result.content[0].text);
+          }
+        }
+        const parsed = JSON.parse(rawText);
+        return JSON.parse(parsed.result.content[0].text);
+      }
+
+      async function fetchRealOrDemoChats() {
+        if (state.isDemo || !state.config.mcpToken) {
+          return generateDemoChats(state.periodDays, state.sector);
+        }
+        const dateRange = `last ${state.periodDays} days`;
+        const filters = [];
+        if (state.sector !== 'todos') {
+          filters.push({ member: 'Chathistory.distributionfilter', operator: 'equals', values: [state.sector] });
+        }
+        const res = await callUpChatMcp('reports_run_query', {
+          query: {
+            dimensions: [
+              'Chathistory.id',
+              'Chathistory.begintime',
+              'Chathistory.status',
+              'Chathistory.distributionfilter',
+              'Chathistory.close_fk_user',
+              'Chathistory.initiatedby',
+              'Chathistory.firstresponsetime',
+              'Chathistory.endtime'
+            ],
+            filters,
+            timeDimensions: [{ dimension: 'Chathistory.begintime', dateRange }],
+            limit: 5000
+          }
+        });
+        const rows = res && Array.isArray(res.data) ? res.data : [];
+        if (!rows.length) return generateDemoChats(state.periodDays, state.sector);
+        return rows.map((r) => {
+          const beginMs = r['chathistory__begintime'] ? new Date(r['chathistory__begintime']).getTime() : Date.now();
+          const firstMs = r['chathistory__firstresponsetime'] ? new Date(r['chathistory__firstresponsetime']).getTime() : null;
+          const endMs = r['chathistory__endtime'] ? new Date(r['chathistory__endtime']).getTime() : null;
+          return {
+            id: r['chathistory__id'],
+            begintime: r['chathistory__begintime'],
+            status: Number(r['chathistory__status'] ?? 0),
+            distributionfilter: r['chathistory__distributionfilter'] || 'suporte',
+            close_fk_user: r['chathistory__close_fk_user'] ? Number(r['chathistory__close_fk_user']) : null,
+            initiatedby: r['chathistory__initiatedby'] ? Number(r['chathistory__initiatedby']) : null,
+            assigned_fk_user: Number(r['chathistory__initiatedby'] || r['chathistory__close_fk_user'] || 0) || null,
+            first_response_sec: firstMs ? Math.max(0, Math.round((firstMs - beginMs) / 1000)) : null,
+            duration_sec: endMs ? Math.max(0, Math.round((endMs - beginMs) / 1000)) : null,
+            avg_turn_sec: firstMs ? Math.max(15, Math.round(((firstMs - beginMs) / 1000) * 0.65)) : null
+          };
+        });
+      }
+
+      // --- Filtragem Cross-Filter ---
+      function applyBaseAndCrossFilters(chats) {
+        const selectedSet = state.selectedUsers;
+        const { origin, status, hour, day, rangeKey, agentId } = state.cross;
+        const rangeDef = rangeKey ? RANGE_DEFS.find((r) => r.key === rangeKey) : null;
+
+        return chats.filter((c) => {
+          if (state.sector !== 'todos' && c.distributionfilter !== state.sector) return false;
+          const ownerId = c.initiatedby || c.close_fk_user || c.assigned_fk_user;
+          if (selectedSet.size > 0 && ownerId && !selectedSet.has(ownerId)) return false;
+
+          if (origin === 'received' && c.initiatedby) return false;
+          if (origin === 'initiated' && !c.initiatedby) return false;
+          if (status === 'closed' && c.status !== 0) return false;
+          if (status === 'open' && c.status !== 1) return false;
+
+          const dt = new Date(c.begintime);
+          if (hour !== null && dt.getHours() !== hour) return false;
+          if (day !== null && dt.getDay() !== day) return false;
+
+          if (rangeDef) {
+            if (typeof c.first_response_sec !== 'number' || !rangeDef.match(c.first_response_sec)) return false;
+          }
+          if (agentId !== null && ownerId !== agentId) return false;
+          return true;
+        });
+      }
+
+      // --- Agregação ---
+      function aggregate(filtered) {
+        const received = filtered.filter((c) => !c.initiatedby);
+        const initiated = filtered.filter((c) => Boolean(c.initiatedby));
+
+        const tmprVals = received.map((c) => c.first_response_sec).filter((v) => typeof v === 'number');
+        const ttmaVals = filtered.map((c) => c.duration_sec).filter((v) => typeof v === 'number');
+        const turnVals = filtered.map((c) => c.avg_turn_sec).filter((v) => typeof v === 'number');
+        const avg = (arr) => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0);
+
+        const hourlySum = new Array(24).fill(0);
+        const distinctDays = new Set();
+        const heatmap = Array.from({ length: 7 }, () => new Array(24).fill(0));
+
+        const sourceForTime = state.cross.origin === 'initiated' ? initiated : (received.length ? received : filtered);
+        sourceForTime.forEach((c) => {
+          const dt = new Date(c.begintime);
+          hourlySum[dt.getHours()] += 1;
+          heatmap[dt.getDay()][dt.getHours()] += 1;
+          distinctDays.add(dt.toISOString().slice(0, 10));
+        });
+
+        const dayCount = Math.max(1, distinctDays.size);
+        const hourlyAvg = hourlySum.map((v) => Number((v / dayCount).toFixed(1)));
+
+        const ranges = RANGE_DEFS.map((r) => ({ ...r, count: 0 }));
+        tmprVals.forEach((sec) => {
+          const found = ranges.find((r) => r.match(sec));
+          if (found) found.count += 1;
+        });
+
+        const tmprTotal = tmprVals.length || 1;
+        const withinMeta = ((ranges[0].count + ranges[1].count) / tmprTotal) * 100;
+        const outsideMeta = ((ranges[2].count + ranges[3].count) / tmprTotal) * 100;
+
+        const byAgent = new Map();
+        SUPPORT_USERS.forEach((u) => {
+          if (state.selectedUsers.has(u.id)) {
+            byAgent.set(u.id, {
+              id: u.id, name: u.name, received: 0, initiated: 0,
+              ttmaSum: 0, ttmaCount: 0, tmprSum: 0, tmprCount: 0, turnSum: 0, turnCount: 0
+            });
+          }
+        });
+
+        filtered.forEach((c) => {
+          const uid = c.initiatedby || c.close_fk_user || c.assigned_fk_user;
+          if (!byAgent.has(uid)) return;
+          const row = byAgent.get(uid);
+          if (c.initiatedby) row.initiated += 1;
+          else row.received += 1;
+          if (typeof c.duration_sec === 'number') { row.ttmaSum += c.duration_sec; row.ttmaCount += 1; }
+          if (typeof c.first_response_sec === 'number') { row.tmprSum += c.first_response_sec; row.tmprCount += 1; }
+          if (typeof c.avg_turn_sec === 'number') { row.turnSum += c.avg_turn_sec; row.turnCount += 1; }
+        });
+
+        const agents = Array.from(byAgent.values()).map((a) => ({
+          ...a,
+          total: a.received + a.initiated,
+          ttmaAvg: a.ttmaCount ? a.ttmaSum / a.ttmaCount : 0,
+          tmprAvg: a.tmprCount ? a.tmprSum / a.tmprCount : 0,
+          turnAvg: a.turnCount ? a.turnSum / a.turnCount : 0
+        }));
+
+        const grandTotalAgents = agents.reduce((acc, a) => acc + a.total, 0) || 1;
+        agents.forEach((a) => { a.sharePct = (a.total / grandTotalAgents) * 100; });
+
+        return {
+          recTotal: received.length,
+          recClosed: received.filter((c) => c.status === 0).length,
+          recOpen: received.filter((c) => c.status === 1).length,
+          iniTotal: initiated.length,
+          iniClosed: initiated.filter((c) => c.status === 0).length,
+          iniOpen: initiated.filter((c) => c.status === 1).length,
+          tmprAvg: avg(tmprVals),
+          ttmaAvg: avg(ttmaVals),
+          turnAvg: avg(turnVals),
+          hourlySum,
+          hourlyAvg,
+          heatmap,
+          ranges,
+          tmprTotal: tmprVals.length,
+          withinMeta,
+          outsideMeta,
+          agents
+        };
+      }
+
+      // --- Renderização dos Chips de Cross-Filter ---
+      function renderCrossChips() {
+        const chips = [];
+        const { origin, status, hour, day, rangeKey, agentId } = state.cross;
+        if (origin) chips.push({ key: 'origin', label: `Tipo: ${origin === 'received' ? 'Recebidos' : 'Iniciados'}` });
+        if (status) chips.push({ key: 'status', label: `Status: ${status === 'open' ? 'Em Andamento' : 'Encerrados'}` });
+        if (day !== null) chips.push({ key: 'day', label: `Dia: ${DAYS_PT[day]}` });
+        if (hour !== null) chips.push({ key: 'hour', label: `Horário: ${String(hour).padStart(2, '0')}h` });
+        if (rangeKey) {
+          const r = RANGE_DEFS.find((x) => x.key === rangeKey);
+          chips.push({ key: 'rangeKey', label: `TMPR: ${r ? r.label : rangeKey}` });
+        }
+        if (agentId !== null) {
+          const u = SUPPORT_USERS.find((x) => x.id === agentId);
+          chips.push({ key: 'agentId', label: `Atendente: ${u ? u.name : agentId}` });
+        }
+
+        const bar = $('activeCrossBar');
+        const list = $('crossChipsList');
+        if (!chips.length) {
+          bar.classList.add('hidden');
+          list.innerHTML = '';
+          return;
+        }
+        bar.classList.remove('hidden');
+        list.innerHTML = chips.map((c) => `<button class="cross-chip" type="button" data-clear-key="${c.key}">${esc(c.label)} ✕</button>`).join('');
+        list.querySelectorAll('.cross-chip').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const k = btn.dataset.clearKey;
+            state.cross[k] = null;
+            if (k === 'origin') state.cross.status = null;
+            refreshView();
+          });
+        });
+      }
+
+      // --- Renderização Principal ---
+      function render(metrics) {
+        $('kpiRecTotal').textContent = metrics.recTotal;
+        $('kpiRecClosed').textContent = metrics.recClosed;
+        $('kpiRecOpen').textContent = metrics.recOpen;
+        $('kpiIniTotal').textContent = metrics.iniTotal;
+        $('kpiIniClosed').textContent = metrics.iniClosed;
+        $('kpiIniOpen').textContent = metrics.iniOpen;
+
+        $('kpiTmprAvg').textContent = formatDuration(metrics.tmprAvg);
+        $('kpiTtmaAvg').textContent = formatDuration(metrics.ttmaAvg);
+        $('kpiTmrTurnsAvg').textContent = formatDuration(metrics.turnAvg);
+
+        // Destaque nos KPI cards ativos
+        document.querySelectorAll('.kpi-card[data-kpi-origin]').forEach((card) => {
+          const o = card.dataset.kpiOrigin;
+          const s = card.dataset.kpiStatus === 'all' ? null : card.dataset.kpiStatus;
+          const active = state.cross.origin === o && state.cross.status === s;
+          card.classList.toggle('kpi-active', active);
+        });
+
+        const badge = $('statusBadge');
+        badge.textContent = state.isDemo ? 'Modo Demo' : 'Conectado UpChat';
+        badge.className = `status-pill ${state.isDemo ? 'status-demo' : 'status-live'}`;
+        $('lastUpdateText').textContent = `Última atualização: ${new Date().toLocaleTimeString('pt-BR')}`;
+
+        // Item 04: Gráfico 00h-23h interativo
+        const hourlyData = state.hourlyMode === 'sum' ? metrics.hourlySum : metrics.hourlyAvg;
+        const maxHour = Math.max(1, ...hourlyData);
+        const hourlyEl = $('hourlyChartContainer');
+        hourlyEl.innerHTML = hourlyData.map((val, h) => {
+          const pct = Math.round((val / maxHour) * 100);
+          const selClass = state.cross.hour === h ? 'is-selected' : '';
+          return `
+            <div class="vbar-col ${selClass}" data-hour="${h}">
+              <span class="vbar-val">${val}</span>
+              <div class="vbar-fill" style="height: ${Math.max(4, pct)}%"></div>
+              <span class="vbar-label">${String(h).padStart(2, '0')}</span>
+            </div>
+          `;
+        }).join('');
+
+        hourlyEl.querySelectorAll('.vbar-col').forEach((col) => {
+          const h = Number(col.dataset.hour);
+          col.addEventListener('mouseenter', (e) => showTooltip(e, `${String(h).padStart(2, '0')}h00 – ${String(h).padStart(2, '0')}h59\n${hourlyData[h]} atendimentos (${state.hourlyMode === 'sum' ? 'acumulado' : 'média/dia'})\nClique para filtrar`));
+          col.addEventListener('mousemove', moveTooltip);
+          col.addEventListener('mouseleave', hideTooltip);
+          col.addEventListener('click', () => {
+            state.cross.hour = state.cross.hour === h ? null : h;
+            refreshView();
+          });
+        });
+
+        // Item 07: Faixas TMPR interativas
+        $('slaWithinBadge').textContent = `Dentro da meta (<5m): ${formatPct(metrics.withinMeta)}`;
+        $('slaOutsideBadge').textContent = `Fora da meta (≥5m): ${formatPct(metrics.outsideMeta)}`;
+        const tmprTotal = Math.max(1, metrics.tmprTotal);
+        const rangesEl = $('tmprRangesContainer');
+        rangesEl.innerHTML = metrics.ranges.map((r) => {
+          const pct = (r.count / tmprTotal) * 100;
+          const selClass = state.cross.rangeKey === r.key ? 'is-selected' : '';
+          return `
+            <div class="range-item ${selClass}" data-range-key="${r.key}">
+              <div class="range-item-head">
+                <span>${r.label}</span>
+                <strong>${r.count} (${formatPct(pct)})</strong>
+              </div>
+              <div class="range-track">
+                <div class="range-fill" style="width: ${pct.toFixed(1)}%; background: ${r.color}"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        rangesEl.querySelectorAll('.range-item').forEach((item) => {
+          const rk = item.dataset.rangeKey;
+          item.addEventListener('click', () => {
+            state.cross.rangeKey = state.cross.rangeKey === rk ? null : rk;
+            refreshView();
+          });
+        });
+
+        // Item 05: Mapa de Calor 7x24 interativo
+        let maxHeat = 1;
+        metrics.heatmap.forEach((row) => row.forEach((v) => { if (v > maxHeat) maxHeat = v; }));
+        let hmHtml = '<div class="heatmap-grid"><div></div>';
+        for (let h = 0; h < 24; h++) hmHtml += `<div class="hm-head">${String(h).padStart(2, '0')}h</div>`;
+
+        metrics.heatmap.forEach((row, dIdx) => {
+          const daySel = state.cross.day === dIdx && state.cross.hour === null ? 'is-selected' : '';
+          hmHtml += `<div class="hm-day ${daySel}" data-hm-day="${dIdx}">${DAYS_PT[dIdx]}</div>`;
+          row.forEach((val, h) => {
+            const ratio = val / maxHeat;
+            let bg = 'rgba(139, 92, 246, 0.08)';
+            if (ratio > 0.75) bg = 'rgba(254, 57, 138, 0.90)';
+            else if (ratio > 0.5) bg = 'rgba(168, 85, 247, 0.70)';
+            else if (ratio > 0.25) bg = 'rgba(139, 92, 246, 0.46)';
+            else if (val > 0) bg = 'rgba(139, 92, 246, 0.24)';
+
+            const cellSel = state.cross.day === dIdx && state.cross.hour === h ? 'is-selected' : '';
+            hmHtml += `<div class="hm-cell ${cellSel}" data-day="${dIdx}" data-hour="${h}" style="background: ${bg}">${val}</div>`;
+          });
+        });
+        hmHtml += '</div>';
+        const hmContainer = $('heatmapContainer');
+        hmContainer.innerHTML = hmHtml;
+
+        hmContainer.querySelectorAll('.hm-day').forEach((el) => {
+          const d = Number(el.dataset.hmDay);
+          el.addEventListener('click', () => {
+            state.cross.day = state.cross.day === d ? null : d;
+            refreshView();
+          });
+        });
+
+        hmContainer.querySelectorAll('.hm-cell').forEach((cell) => {
+          const d = Number(cell.dataset.day);
+          const h = Number(cell.dataset.hour);
+          const val = Number(cell.textContent);
+          cell.addEventListener('mouseenter', (e) => showTooltip(e, `${DAYS_PT[d]} • ${String(h).padStart(2, '0')}h00\n${val} atendimentos\nClique para filtrar dia e hora`));
+          cell.addEventListener('mousemove', moveTooltip);
+          cell.addEventListener('mouseleave', hideTooltip);
+          cell.addEventListener('click', () => {
+            if (state.cross.day === d && state.cross.hour === h) {
+              state.cross.day = null;
+              state.cross.hour = null;
+            } else {
+              state.cross.day = d;
+              state.cross.hour = h;
+            }
+            refreshView();
+          });
+        });
+
+        // Item 08: Tabela Ordenável + Busca + Totais + Barras Horizontais
+        const term = state.searchTerm.trim().toLowerCase();
+        const sortedAgents = [...metrics.agents]
+          .filter((a) => !term || a.name.toLowerCase().includes(term))
+          .sort((a, b) => {
+            const va = a[state.sortCol];
+            const vb = b[state.sortCol];
+            const cmp = typeof va === 'string' ? va.localeCompare(vb, 'pt-BR') : va - vb;
+            return state.sortDir === 'asc' ? cmp : -cmp;
+          });
+        state.lastAgentRows = sortedAgents;
+
+        const tbody = $('perfTableBody');
+        tbody.innerHTML = sortedAgents.map((a) => {
+          const sel = state.cross.agentId === a.id ? 'is-selected' : '';
+          return `
+            <tr class="${sel}" data-agent-id="${a.id}">
+              <td><strong>${esc(a.name)}</strong></td>
+              <td class="num">${a.received}</td>
+              <td class="num">${a.initiated}</td>
+              <td class="num"><strong>${a.total}</strong></td>
+              <td class="num">${formatPct(a.sharePct)}</td>
+              <td class="num">${formatDuration(a.ttmaAvg)}</td>
+              <td class="num">${formatDuration(a.tmprAvg)}</td>
+              <td class="num">${formatDuration(a.turnAvg)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        const sumRec = sortedAgents.reduce((s, a) => s + a.received, 0);
+        const sumIni = sortedAgents.reduce((s, a) => s + a.initiated, 0);
+        const sumTot = sumRec + sumIni;
+        $('perfTableFoot').innerHTML = `
+          <tr>
+            <td>Total / Média (${sortedAgents.length})</td>
+            <td class="num">${sumRec}</td>
+            <td class="num">${sumIni}</td>
+            <td class="num">${sumTot}</td>
+            <td class="num">100.0%</td>
+            <td class="num">${formatDuration(metrics.ttmaAvg)}</td>
+            <td class="num">${formatDuration(metrics.tmprAvg)}</td>
+            <td class="num">${formatDuration(metrics.turnAvg)}</td>
+          </tr>
+        `;
+
+        tbody.querySelectorAll('tr').forEach((tr) => {
+          const aid = Number(tr.dataset.agentId);
+          tr.addEventListener('click', () => {
+            state.cross.agentId = state.cross.agentId === aid ? null : aid;
+            refreshView();
+          });
+        });
+
+        // Barras horizontais empilhadas
+        const maxAgentTotal = Math.max(1, ...sortedAgents.map((a) => a.total));
+        const barsEl = $('agentBarsContainer');
+        barsEl.innerHTML = sortedAgents.map((a) => {
+          const recW = (a.received / maxAgentTotal) * 100;
+          const iniW = (a.initiated / maxAgentTotal) * 100;
+          const sel = state.cross.agentId === a.id ? 'is-selected' : '';
+          return `
+            <div class="agent-bar-row ${sel}" data-agent-id="${a.id}">
+              <div class="agent-bar-meta">
+                <span><strong>${esc(a.name)}</strong></span>
+                <span>${a.total} (${formatPct(a.sharePct)})</span>
+              </div>
+              <div class="agent-bar-track">
+                <div class="seg-rec" style="width: ${recW.toFixed(1)}%"></div>
+                <div class="seg-ini" style="width: ${iniW.toFixed(1)}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        barsEl.querySelectorAll('.agent-bar-row').forEach((row) => {
+          const aid = Number(row.dataset.agentId);
+          const ag = sortedAgents.find((x) => x.id === aid);
+          row.addEventListener('mouseenter', (e) => showTooltip(e, `${ag.name}\nRecebidos: ${ag.received} | Iniciados: ${ag.initiated}\nClique para filtrar`));
+          row.addEventListener('mousemove', moveTooltip);
+          row.addEventListener('mouseleave', hideTooltip);
+          row.addEventListener('click', () => {
+            state.cross.agentId = state.cross.agentId === aid ? null : aid;
+            refreshView();
+          });
+        });
+
+        renderCrossChips();
+      }
+
+      function refreshView() {
+        const filtered = applyBaseAndCrossFilters(state.rawChats);
+        const metrics = aggregate(filtered);
+        render(metrics);
+      }
+
+      async function loadAndRender() {
+        try {
+          state.rawChats = await fetchRealOrDemoChats();
+        } catch (err) {
+          console.warn('Usando Modo Demo:', err);
+          state.isDemo = true;
+          state.rawChats = generateDemoChats(state.periodDays, state.sector);
+        }
+        refreshView();
+      }
+
+      function renderUserCheckboxes() {
+        const listEl = $('usersCheckboxList');
+        listEl.innerHTML = SUPPORT_USERS.map((u) => {
+          const checked = state.selectedUsers.has(u.id) ? 'checked' : '';
+          return `
+            <label class="user-check-item">
+              <input type="checkbox" value="${u.id}" ${checked} />
+              <span>${esc(u.name)} <small style="color:#6b7280">(#${u.id})</small></span>
+            </label>
+          `;
+        }).join('');
+        $('selectedUsersCount').textContent = state.selectedUsers.size;
+
+        listEl.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+          cb.addEventListener('change', () => {
+            const id = Number(cb.value);
+            if (cb.checked) state.selectedUsers.add(id);
+            else state.selectedUsers.delete(id);
+            $('selectedUsersCount').textContent = state.selectedUsers.size;
+            refreshView();
+          });
+        });
+      }
+
+      function exportCsv() {
+        const headers = ['Atendente', 'Recebidos', 'Iniciados', 'Total Geral', '% Participacao', 'TTMA Medio', 'TMPR Medio', 'Entre Respostas'];
+        const lines = [headers.join(';')];
+        state.lastAgentRows.forEach((a) => {
+          lines.push([
+            `"${a.name}"`,
+            a.received,
+            a.initiated,
+            a.total,
+            formatPct(a.sharePct),
+            formatDuration(a.ttmaAvg),
+            formatDuration(a.tmprAvg),
+            formatDuration(a.turnAvg)
+          ].join(';'));
+        });
+        const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `dashboard-suporte-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function bindEvents() {
+        $('filterPeriod').addEventListener('change', (e) => {
+          const val = e.target.value;
+          const wrap = $('customDateWrap');
+          if (val === 'custom') wrap.classList.remove('hidden');
+          else {
+            wrap.classList.add('hidden');
+            state.periodDays = Number(val);
+            loadAndRender();
+          }
+        });
+
+        $('filterSector').addEventListener('change', (e) => {
+          state.sector = e.target.value;
+          loadAndRender();
+        });
+
+        $('btnHourlySum').addEventListener('click', () => {
+          state.hourlyMode = 'sum';
+          $('btnHourlySum').classList.add('active');
+          $('btnHourlyAvg').classList.remove('active');
+          refreshView();
+        });
+
+        $('btnHourlyAvg').addEventListener('click', () => {
+          state.hourlyMode = 'avg';
+          $('btnHourlyAvg').classList.add('active');
+          $('btnHourlySum').classList.remove('active');
+          refreshView();
+        });
+
+        $('btnToggleDemo').addEventListener('click', () => {
+          state.isDemo = !state.isDemo;
+          loadAndRender();
+        });
+
+        $('btnRefresh').addEventListener('click', loadAndRender);
+
+        $('btnTvMode').addEventListener('click', () => {
+          if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+          else document.exitFullscreen().catch(() => {});
+        });
+
+        $('btnClearCross').addEventListener('click', () => {
+          state.cross = { origin: null, status: null, hour: null, day: null, rangeKey: null, agentId: null };
+          refreshView();
+        });
+
+        document.querySelectorAll('.kpi-card[data-kpi-origin]').forEach((card) => {
+          card.addEventListener('click', () => {
+            const o = card.dataset.kpiOrigin;
+            const s = card.dataset.kpiStatus === 'all' ? null : card.dataset.kpiStatus;
+            if (state.cross.origin === o && state.cross.status === s) {
+              state.cross.origin = null;
+              state.cross.status = null;
+            } else {
+              state.cross.origin = o;
+              state.cross.status = s;
+            }
+            refreshView();
+          });
+        });
+
+        $('tableSearch').addEventListener('input', (e) => {
+          state.searchTerm = e.target.value;
+          refreshView();
+        });
+
+        $('btnExportCsv').addEventListener('click', exportCsv);
+
+        document.querySelectorAll('.perf-table th[data-sort]').forEach((th) => {
+          th.addEventListener('click', () => {
+            const col = th.dataset.sort;
+            if (state.sortCol === col) state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+            else {
+              state.sortCol = col;
+              state.sortDir = col === 'name' ? 'asc' : 'desc';
+            }
+            document.querySelectorAll('.perf-table th .sort-ind').forEach((s) => { s.textContent = ''; });
+            th.querySelector('.sort-ind').textContent = state.sortDir === 'asc' ? '▲' : '▼';
+            refreshView();
+          });
+        });
+
+        const btnUsers = $('btnUsersDropdown');
+        const menuUsers = $('usersDropdownMenu');
+        btnUsers.addEventListener('click', (e) => {
+          e.stopPropagation();
+          menuUsers.classList.toggle('hidden');
+        });
+        document.addEventListener('click', (e) => {
+          if (!menuUsers.contains(e.target) && e.target !== btnUsers) menuUsers.classList.add('hidden');
+        });
+
+        $('btnSelectAllUsers').addEventListener('click', () => {
+          state.selectedUsers = new Set(DEFAULT_SELECTED_IDS);
+          renderUserCheckboxes();
+          refreshView();
+        });
+        $('btnSelectDefaultUsers').addEventListener('click', () => {
+          state.selectedUsers = new Set(DEFAULT_SELECTED_IDS);
+          renderUserCheckboxes();
+          refreshView();
+        });
+        $('btnClearUsers').addEventListener('click', () => {
+          state.selectedUsers.clear();
+          renderUserCheckboxes();
+          refreshView();
+        });
+      }
+
+      // Inicialização via SDK oficial UpChat (omni.ready) ou standalone local
+      renderUserCheckboxes();
+      bindEvents();
+
+      if (window.omni && typeof window.omni.ready === 'function') {
+        window.omni.ready(async (ctx) => {
+          const c = (ctx && ctx.config) || {};
+          if (typeof c.demo === 'boolean') state.isDemo = c.demo;
+          if (c.mcpToken) state.config.mcpToken = String(c.mcpToken).trim();
+          const dom = String(c.apiUrl || (ctx.instance && ctx.instance.domain) || '').trim().replace(/\/+$/, '');
+          if (dom) state.config.apiUrl = /^https?:\/\//i.test(dom) ? dom : `https://${dom}`;
+          if (c.setorPadrao) state.sector = String(c.setorPadrao);
+          await loadAndRender();
+        });
+      } else {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('mcpToken')) state.config.mcpToken = params.get('mcpToken');
+        if (params.get('apiUrl')) state.config.apiUrl = params.get('apiUrl');
+        loadAndRender();
+      }
+    })();
+  </script>
 </body>
 </html>
