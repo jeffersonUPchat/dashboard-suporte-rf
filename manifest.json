@@ -1,4 +1,5 @@
 {
+  "manifestVersion": 1,
   "id": "upchat.dashboard-suporte-rf",
   "name": "Métricas de Atendimento - Suporte",
   "version": "1.0.0",
@@ -6,7 +7,15 @@
   "author": {
     "name": "RF Connect / UpChat"
   },
-  "entry": "index.html",
+  "contributions": {
+    "pages": [
+      {
+        "id": "dashboard-suporte",
+        "label": "Dashboard Suporte",
+        "url": "index.html"
+      }
+    ]
+  },
   "configspec": [
     {
       "key": "apiUrl",
