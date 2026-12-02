@@ -1061,7 +1061,7 @@
             id: 20000 + i,
             begintime: dt.toISOString(),
             status: isOpen ? 1 : 0,
-            distributionfilter: sector === 'todos' ? (rand() < 0.86 ? 'suporte' : 'noc') : 'suporte',
+            distributionfilter: rand() < 0.86 ? 'suporte' : 'noc',
             close_fk_user: isOpen ? null : user.id,
             initiatedby: isInitiated ? user.id : null,
             assigned_fk_user: user.id,
