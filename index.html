@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Métricas de Atendimento - Suporte | Jefferson</title>
+  <title>Métricas de Atendimento - RF Connect | Jefferson</title>
   <style>
     :root {
       color-scheme: dark;
@@ -65,11 +65,7 @@
       border-radius: var(--radius-md);
     }
 
-    .topbar-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
 
     .brand-badge {
       width: 40px;
@@ -85,13 +81,7 @@
       box-shadow: 0 4px 16px rgba(254, 57, 138, 0.35);
     }
 
-    .title-row {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
+    .title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
     .topbar h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
 
     .author-badge {
@@ -143,6 +133,12 @@
       border: 1px solid rgba(16, 185, 129, 0.35);
     }
 
+    .status-error {
+      background: rgba(239, 68, 68, 0.16);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
     .btn {
       padding: 7px 12px;
       border-radius: var(--radius-sm);
@@ -150,7 +146,7 @@
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      transition: opacity 0.15s ease, transform 0.1s ease, background 0.15s ease;
+      transition: opacity 0.15s ease, transform 0.1s ease;
       display: inline-flex;
       align-items: center;
       gap: 5px;
@@ -166,6 +162,16 @@
     }
     .btn-secondary:hover { border-color: var(--pink); }
 
+    /* Error / Info Banner */
+    .alert-banner {
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      font-size: 12px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fde68a;
+    }
+
     /* Filters Bar */
     .filters-bar {
       display: flex;
@@ -175,11 +181,7 @@
       padding: 12px 16px;
     }
 
-    .filter-group {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
+    .filter-group { display: flex; flex-direction: column; gap: 4px; }
 
     .filter-group label {
       font-size: 10px;
@@ -205,13 +207,13 @@
     select:focus, input:focus { border-color: var(--pink); }
 
     .users-dropdown-wrap { position: relative; }
-    .btn-select { cursor: pointer; min-width: 230px; text-align: left; }
+    .btn-select { cursor: pointer; min-width: 240px; text-align: left; }
 
     .users-dropdown-menu {
       position: absolute;
       top: calc(100% + 6px);
       left: 0;
-      width: 300px;
+      width: 310px;
       background: var(--bg-card-elev);
       border: 1px solid var(--border-accent);
       border-radius: var(--radius-md);
@@ -242,7 +244,7 @@
     .users-dropdown-actions button:hover { background: rgba(254, 57, 138, 0.25); }
 
     .users-checkbox-list {
-      max-height: 250px;
+      max-height: 260px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -295,7 +297,6 @@
     }
 
     .cross-chip:hover { background: rgba(254, 57, 138, 0.25); }
-
     .hidden { display: none !important; }
 
     /* KPIs */
@@ -336,10 +337,7 @@
     }
 
     .kpi-card.clickable { cursor: pointer; }
-    .kpi-card.clickable:hover {
-      transform: translateY(-2px);
-      border-color: rgba(254, 57, 138, 0.45);
-    }
+    .kpi-card.clickable:hover { transform: translateY(-2px); border-color: rgba(254, 57, 138, 0.45); }
 
     .kpi-card.kpi-active {
       border-color: var(--pink);
@@ -366,12 +364,7 @@
       gap: 14px;
     }
 
-    .panel-card {
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
+    .panel-card { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
 
     .panel-header {
       display: flex;
@@ -437,12 +430,10 @@
     }
 
     .vbar-col:hover .vbar-fill { filter: brightness(1.25); }
-
     .vbar-col.is-selected .vbar-fill {
       background: linear-gradient(180deg, var(--pink), rgba(254, 57, 138, 0.5));
       box-shadow: 0 0 12px rgba(254, 57, 138, 0.55);
     }
-
     .vbar-col.is-selected .vbar-label { color: var(--pink); font-weight: 700; }
     .vbar-label { font-size: 9px; color: var(--text-muted); padding-top: 4px; }
 
@@ -452,13 +443,7 @@
     .sla-ok { background: rgba(16, 185, 129, 0.16); color: #34d399; }
     .sla-bad { background: rgba(239, 68, 68, 0.16); color: #f87171; }
 
-    .tmpr-ranges-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      justify-content: center;
-      flex: 1;
-    }
+    .tmpr-ranges-list { display: flex; flex-direction: column; gap: 10px; justify-content: center; flex: 1; }
 
     .range-item {
       display: flex;
@@ -468,28 +453,17 @@
       border-radius: 8px;
       border: 1px solid transparent;
       cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
     }
 
     .range-item:hover { background: rgba(255, 255, 255, 0.04); }
-    .range-item.is-selected {
-      background: rgba(254, 57, 138, 0.12);
-      border-color: var(--pink);
-    }
+    .range-item.is-selected { background: rgba(254, 57, 138, 0.12); border-color: var(--pink); }
 
     .range-item-head { display: flex; justify-content: space-between; font-size: 12px; }
     .range-track { height: 11px; background: var(--bg-card-elev); border-radius: 999px; overflow: hidden; }
     .range-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
 
     /* Heatmap */
-    .heatmap-legend {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      color: var(--text-secondary);
-    }
-
+    .heatmap-legend { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-secondary); }
     .legend-scale { display: flex; gap: 3px; }
     .legend-scale i { width: 14px; height: 14px; border-radius: 3px; display: block; }
     .heatmap-wrapper { overflow-x: auto; }
@@ -503,7 +477,6 @@
     }
 
     .hm-head { text-align: center; font-size: 10px; color: var(--text-muted); font-weight: 600; }
-
     .hm-day {
       font-size: 11px;
       font-weight: 600;
@@ -512,7 +485,6 @@
       padding: 4px 6px;
       border-radius: 6px;
     }
-
     .hm-day:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
     .hm-day.is-selected { background: rgba(254, 57, 138, 0.22); color: #fff; }
 
@@ -526,29 +498,13 @@
       font-variant-numeric: tabular-nums;
       border: 1px solid rgba(255, 255, 255, 0.05);
       cursor: pointer;
-      transition: transform 0.1s ease, border-color 0.1s ease;
     }
-
     .hm-cell:hover { transform: scale(1.07); border-color: #fff; z-index: 2; }
-    .hm-cell.is-selected {
-      border: 2px solid #fff;
-      box-shadow: 0 0 10px rgba(254, 57, 138, 0.7);
-    }
+    .hm-cell.is-selected { border: 2px solid #fff; box-shadow: 0 0 10px rgba(254, 57, 138, 0.7); }
 
     /* Performance Table & Agent Bars */
-    .performance-row {
-      display: grid;
-      grid-template-columns: 1.48fr 1fr;
-      gap: 14px;
-    }
-
-    .table-tools {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
+    .performance-row { display: grid; grid-template-columns: 1.48fr 1fr; gap: 14px; }
+    .table-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .table-search { width: 185px; }
     .table-scroll { overflow-x: auto; }
 
@@ -558,7 +514,6 @@
       border-bottom: 1px solid var(--border-subtle);
       white-space: nowrap;
     }
-
     .perf-table th {
       text-align: left;
       font-size: 11px;
@@ -568,10 +523,9 @@
       cursor: pointer;
       user-select: none;
     }
-
     .perf-table th:hover { color: #fff; }
     .perf-table th.num, .perf-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
-    .perf-table tbody tr { cursor: pointer; transition: background 0.12s ease; }
+    .perf-table tbody tr { cursor: pointer; }
     .perf-table tbody tr:hover { background: rgba(255, 255, 255, 0.04); }
     .perf-table tbody tr.is-selected { background: rgba(254, 57, 138, 0.14); }
     .perf-table tfoot td {
@@ -586,7 +540,6 @@
     .dot-ini { background: var(--pink); }
 
     .agent-bars-list { display: flex; flex-direction: column; gap: 8px; }
-
     .agent-bar-row {
       display: flex;
       flex-direction: column;
@@ -596,22 +549,10 @@
       border: 1px solid transparent;
       cursor: pointer;
     }
-
     .agent-bar-row:hover { background: rgba(255, 255, 255, 0.04); }
-    .agent-bar-row.is-selected {
-      background: rgba(254, 57, 138, 0.12);
-      border-color: var(--pink);
-    }
-
+    .agent-bar-row.is-selected { background: rgba(254, 57, 138, 0.12); border-color: var(--pink); }
     .agent-bar-meta { display: flex; justify-content: space-between; font-size: 11px; }
-    .agent-bar-track {
-      height: 11px;
-      background: var(--bg-card-elev);
-      border-radius: 999px;
-      overflow: hidden;
-      display: flex;
-    }
-
+    .agent-bar-track { height: 11px; background: var(--bg-card-elev); border-radius: 999px; overflow: hidden; display: flex; }
     .seg-rec { background: var(--blue); height: 100%; }
     .seg-ini { background: var(--pink); height: 100%; }
 
@@ -631,7 +572,7 @@
       max-width: 260px;
     }
 
-    /* Footer Signature */
+    /* Footer */
     .app-footer {
       display: flex;
       flex-wrap: wrap;
@@ -644,15 +585,11 @@
       font-size: 12px;
     }
 
-    .signature-text strong {
-      color: var(--pink);
-      font-weight: 700;
-    }
+    .signature-text strong { color: var(--pink); font-weight: 700; }
 
     @media (max-width: 1100px) {
       .charts-row, .performance-row { grid-template-columns: 1fr; }
     }
-
     @media (max-width: 720px) {
       .kpi-grid-3 { grid-template-columns: 1fr; }
     }
@@ -660,27 +597,27 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Header -->
     <header class="topbar">
       <div class="topbar-left">
         <div class="brand-badge">JF</div>
         <div>
           <div class="title-row">
-            <h1>Métricas de Atendimento — Suporte</h1>
+            <h1>Métricas de Atendimento — RF Connect</h1>
             <span class="author-badge">By Jefferson</span>
           </div>
-          <p class="subtitle">Dashboard Interativo • Clique em qualquer KPI, barra, célula do mapa de calor ou atendente para filtrar</p>
+          <p class="subtitle">Dashboard Analítico Interativo • Dados Reais • Clique em qualquer KPI, gráfico, célula ou atendente para filtrar</p>
         </div>
       </div>
 
       <div class="topbar-actions">
         <span id="liveClock" class="live-clock">--:--:--</span>
-        <span id="statusBadge" class="status-pill status-demo">Modo Demo</span>
+        <span id="statusBadge" class="status-pill status-live">Carregando...</span>
         <button id="btnTvMode" class="btn btn-secondary" type="button">⛶ Modo TV</button>
-        <button id="btnToggleDemo" class="btn btn-secondary" type="button">Alternar Demo / Real</button>
         <button id="btnRefresh" class="btn btn-primary" type="button">↻ Atualizar</button>
       </div>
     </header>
+
+    <div id="alertBanner" class="alert-banner hidden"></div>
 
     <!-- Global Filters -->
     <section class="filters-bar card">
@@ -708,20 +645,26 @@
       <div class="filter-group">
         <label for="filterSector">Setor / Distribuição</label>
         <select id="filterSector">
-          <option value="suporte" selected>suporte</option>
+          <option value="suporte" selected>Suporte</option>
+          <option value="financeiro">Financeiro</option>
+          <option value="comercial">Comercial</option>
+          <option value="comercial vendas">Comercial Vendas</option>
+          <option value="agendamento">Agendamento</option>
+          <option value="ouvidoria">Ouvidoria</option>
+          <option value="belluno">Belluno</option>
           <option value="todos">Todos os setores</option>
         </select>
       </div>
 
       <div class="filter-group">
-        <label>Colaboradores Pré-selecionados (<span id="selectedUsersCount">14</span>)</label>
+        <label>Colaboradores (<span id="selectedUsersCount">14</span>)</label>
         <div class="users-dropdown-wrap">
           <button id="btnUsersDropdown" class="btn-select" type="button">Selecionar colaboradores ▾</button>
           <div id="usersDropdownMenu" class="users-dropdown-menu hidden">
             <div class="users-dropdown-actions">
-              <button id="btnSelectAllUsers" type="button">Marcar todos</button>
+              <button id="btnSelectAllUsers" type="button">Todos da lista</button>
               <button id="btnSelectDefaultUsers" type="button">Padrão Suporte (14)</button>
-              <button id="btnClearUsers" type="button">Limpar</button>
+              <button id="btnClearUsers" type="button">Todos (Sem filtro)</button>
             </div>
             <div id="usersCheckboxList" class="users-checkbox-list"></div>
           </div>
@@ -738,7 +681,7 @@
       </button>
     </div>
 
-    <!-- KPIs (Itens 01, 02, 03 e 06) -->
+    <!-- KPIs -->
     <section class="kpi-sections">
       <div class="kpi-row-group">
         <div class="section-header-inline">
@@ -807,7 +750,7 @@
           <article class="kpi-card kpi-pink">
             <span class="kpi-label">Tempo Médio Entre Respostas</span>
             <strong id="kpiTmrTurnsAvg" class="kpi-value">00:00:00</strong>
-            <span class="kpi-sub">Aguardo médio do cliente por turno</span>
+            <span class="kpi-sub">Aguardo médio do cliente por turno (Agentstmrstats)</span>
           </article>
         </div>
       </div>
@@ -914,7 +857,6 @@
       </article>
     </section>
 
-    <!-- Assinatura -->
     <footer class="app-footer">
       <span class="signature-text">Desenvolvido por <strong>Jefferson</strong> • UpChat Analytics &amp; RF Connect</span>
       <span id="lastUpdateText">Última atualização: --</span>
@@ -927,25 +869,25 @@
     (function () {
       'use strict';
 
-      // Equipe pré-selecionada do Suporte na RF Connect (inclui Gabriel O. 597 e Rafael O. 614)
-      const SUPPORT_USERS = [
-        { id: 517, name: 'Guilherme P.' },
-        { id: 527, name: 'Suporte Belluno' },
-        { id: 547, name: 'Breno H.' },
-        { id: 550, name: 'Junior O.' },
-        { id: 553, name: 'Mauricio B.' },
-        { id: 560, name: 'Roberto M.' },
-        { id: 572, name: 'Suporte Belluno 2' },
-        { id: 575, name: 'Colaborador #575' },
-        { id: 576, name: 'Alex R.' },
-        { id: 580, name: 'Augusto C.' },
-        { id: 585, name: 'Samuel R.' },
-        { id: 590, name: 'Alex Ribeiro (Admin)' },
-        { id: 597, name: 'Gabriel O.' },
-        { id: 614, name: 'Rafael O.' }
+      // Equipe padrão pré-selecionada do Suporte (inclui Gabriel O. 597 e Rafael O. 614)
+      const DEFAULT_SUPPORT_USERS = [
+        { id: 517, name: 'Guilherme P.', sector: 'suporte' },
+        { id: 527, name: 'Suporte Belluno', sector: 'suporte' },
+        { id: 547, name: 'Breno H.', sector: 'suporte' },
+        { id: 550, name: 'Junior O.', sector: 'suporte' },
+        { id: 553, name: 'Mauricio B.', sector: 'suporte' },
+        { id: 560, name: 'Roberto M.', sector: 'suporte' },
+        { id: 572, name: 'Suporte Belluno 2', sector: 'suporte' },
+        { id: 575, name: 'Colaborador #575', sector: 'suporte' },
+        { id: 576, name: 'Alex R.', sector: 'suporte' },
+        { id: 580, name: 'Augusto C.', sector: 'suporte' },
+        { id: 585, name: 'Samuel R.', sector: 'suporte' },
+        { id: 590, name: 'Alex Ribeiro (Admin)', sector: 'suporte' },
+        { id: 597, name: 'Gabriel O.', sector: 'suporte' },
+        { id: 614, name: 'Rafael O.', sector: 'suporte' }
       ];
 
-      const DEFAULT_SELECTED_IDS = SUPPORT_USERS.map((u) => u.id);
+      const DEFAULT_SUPPORT_IDS = DEFAULT_SUPPORT_USERS.map((u) => u.id);
       const DAYS_PT = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
       const RANGE_DEFS = [
         { key: 'r1', label: 'Até 3 minutos', color: '#10b981', match: (s) => s <= 180 },
@@ -957,21 +899,27 @@
       const state = {
         isDemo: window.location.protocol === 'file:',
         hourlyMode: 'sum',
-        selectedUsers: new Set(DEFAULT_SELECTED_IDS),
+        allUsers: [...DEFAULT_SUPPORT_USERS],
+        userMap: new Map(DEFAULT_SUPPORT_USERS.map((u) => [u.id, u.name])),
+        selectedUsers: new Set(DEFAULT_SUPPORT_IDS),
         periodDays: 7,
+        customStart: '',
+        customEnd: '',
         sector: 'suporte',
         config: { apiUrl: '', mcpToken: '' },
         rawChats: [],
+        tmrByUser: new Map(), // userId -> { avgSec, count }
+        tmrGlobalAvg: 0,
         sortCol: 'total',
         sortDir: 'desc',
         searchTerm: '',
         cross: {
-          origin: null, // 'received' | 'initiated' | null
-          status: null, // 'open' | 'closed' | null
-          hour: null,   // 0..23 | null
-          day: null,    // 0..6 | null
-          rangeKey: null, // 'r1'..'r4' | null
-          agentId: null // number | null
+          origin: null,
+          status: null,
+          hour: null,
+          day: null,
+          rangeKey: null,
+          agentId: null
         },
         lastAgentRows: []
       };
@@ -980,6 +928,15 @@
 
       function esc(str) {
         return String(str ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+
+      function parseDateSafe(val) {
+        if (!val) return null;
+        if (val instanceof Date) return val;
+        const s = String(val).trim();
+        const iso = s.includes(' ') && !s.includes('T') ? s.replace(' ', 'T') : s;
+        const d = new Date(iso);
+        return Number.isNaN(d.getTime()) ? null : d;
       }
 
       function formatDuration(seconds) {
@@ -994,7 +951,18 @@
         return `${(Number(value) || 0).toFixed(1)}%`;
       }
 
-      // --- Tooltip Flutuante ---
+      function showAlert(msg) {
+        const el = $('alertBanner');
+        if (!msg) {
+          el.classList.add('hidden');
+          el.textContent = '';
+        } else {
+          el.textContent = msg;
+          el.classList.remove('hidden');
+        }
+      }
+
+      // Tooltip
       const tooltipEl = $('floatingTooltip');
       function showTooltip(e, text) {
         tooltipEl.textContent = text;
@@ -1003,77 +971,52 @@
       }
       function moveTooltip(e) {
         if (tooltipEl.classList.contains('hidden')) return;
-        const pad = 14;
-        const x = Math.min(window.innerWidth - 260, e.clientX + pad);
-        const y = Math.min(window.innerHeight - 80, e.clientY + pad);
+        const x = Math.min(window.innerWidth - 270, e.clientX + 14);
+        const y = Math.min(window.innerHeight - 90, e.clientY + 14);
         tooltipEl.style.left = `${x}px`;
         tooltipEl.style.top = `${y}px`;
       }
-      function hideTooltip() {
-        tooltipEl.classList.add('hidden');
-      }
+      function hideTooltip() { tooltipEl.classList.add('hidden'); }
 
-      // --- Relógio ao vivo ---
-      function updateClock() {
-        $('liveClock').textContent = new Date().toLocaleTimeString('pt-BR');
-      }
+      // Relógio
+      function updateClock() { $('liveClock').textContent = new Date().toLocaleTimeString('pt-BR'); }
       updateClock();
       setInterval(updateClock, 1000);
 
-      // --- Geração de Dados Demo Realistas ---
-      function generateDemoChats(days, sector) {
+      // Dados Demo apenas quando aberto localmente (file://) ou demo=true explícito
+      function generateDemoChats(days) {
         const chats = [];
         const now = new Date();
         const totalRecords = days * 110;
         let seed = 4219 + days * 23;
-
         function rand() {
           seed = (seed * 1664525 + 1013904223) % 4294967296;
           return seed / 4294967296;
         }
-
-        const hourWeights = [1, 1, 1, 1, 1, 2, 4, 9, 18, 26, 28, 25, 19, 24, 27, 26, 23, 19, 13, 9, 6, 4, 2, 1];
-        const weightSum = hourWeights.reduce((a, b) => a + b, 0);
-
-        function pickHour() {
-          let target = rand() * weightSum;
-          for (let h = 0; h < 24; h++) {
-            target -= hourWeights[h];
-            if (target <= 0) return h;
-          }
-          return 10;
-        }
-
+        const sectors = ['suporte', 'financeiro', 'comercial', 'agendamento', 'ouvidoria'];
         for (let i = 0; i < totalRecords; i++) {
           const dayOffset = Math.floor(rand() * days);
           const dt = new Date(now);
           dt.setDate(now.getDate() - dayOffset);
-          dt.setHours(pickHour(), Math.floor(rand() * 60), Math.floor(rand() * 60), 0);
-
-          const user = SUPPORT_USERS[Math.floor(rand() * SUPPORT_USERS.length)];
-          const isInitiated = rand() < 0.24;
-          const isOpen = dayOffset === 0 && rand() < 0.08;
-          const tmprSec = Math.round(35 + rand() * 440);
-          const ttmaSec = Math.round(240 + rand() * 1450);
-          const tmrTurnSec = Math.round(25 + rand() * 195);
-
+          dt.setHours(8 + Math.floor(rand() * 11), Math.floor(rand() * 60), Math.floor(rand() * 60), 0);
+          const user = DEFAULT_SUPPORT_USERS[Math.floor(rand() * DEFAULT_SUPPORT_USERS.length)];
+          const isInitiated = rand() < 0.22;
+          const isOpen = dayOffset === 0 && rand() < 0.06;
           chats.push({
             id: 20000 + i,
             begintime: dt.toISOString(),
             status: isOpen ? 1 : 0,
-            distributionfilter: rand() < 0.86 ? 'suporte' : 'noc',
+            distributionfilter: sectors[rand() < 0.72 ? 0 : Math.floor(rand() * sectors.length)],
             close_fk_user: isOpen ? null : user.id,
-            initiatedby: isInitiated ? user.id : null,
-            assigned_fk_user: user.id,
-            first_response_sec: isInitiated ? null : tmprSec,
-            duration_sec: ttmaSec,
-            avg_turn_sec: tmrTurnSec
+            initiatedby: isInitiated ? user.id : 0,
+            first_response_sec: isInitiated ? null : Math.round(40 + rand() * 380),
+            duration_sec: Math.round(240 + rand() * 1200)
           });
         }
         return chats;
       }
 
-      // --- Integração com MCP UpChat (Cubos reais) ---
+      // Chamada MCP UpChat
       async function callUpChatMcp(toolName, args) {
         const base = (state.config.apiUrl || window.location.origin).replace(/\/+$/, '');
         const reqOpts = {
@@ -1095,7 +1038,10 @@
         let rawText = '';
         if (window.omni && window.omni.http && typeof window.omni.http.request === 'function') {
           const r = await window.omni.http.request(reqOpts);
-          rawText = typeof r.body === 'string' ? r.body : JSON.stringify(r.body || r);
+          if (r && r.status && r.status >= 400) {
+            throw new Error(`Erro MCP HTTP ${r.status}`);
+          }
+          rawText = typeof r.body === 'string' ? r.body : JSON.stringify(r.body ?? r);
         } else {
           const r = await fetch(reqOpts.url, { method: 'POST', headers: reqOpts.headers, body: reqOpts.body });
           if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -1112,72 +1058,180 @@
         return JSON.parse(parsed.result.content[0].text);
       }
 
-      async function fetchRealOrDemoChats() {
-        if (state.isDemo || !state.config.mcpToken) {
-          return generateDemoChats(state.periodDays, state.sector);
+      async function loadRealUsers() {
+        // Tenta omni.users.list() primeiro, depois MCP users_list
+        let list = [];
+        if (window.omni && window.omni.users && typeof window.omni.users.list === 'function') {
+          try {
+            const res = await window.omni.users.list();
+            if (Array.isArray(res) && res.length) list = res;
+          } catch (e) { console.warn('omni.users.list:', e); }
         }
-        const dateRange = `last ${state.periodDays} days`;
+        if (!list.length && state.config.mcpToken) {
+          try {
+            const res = await callUpChatMcp('users_list', {});
+            if (res && Array.isArray(res.users)) list = res.users;
+          } catch (e) { console.warn('MCP users_list:', e); }
+        }
+        if (list.length) {
+          state.allUsers = list
+            .map((u) => ({
+              id: Number(u.id),
+              name: u.fullname || u.name || u.username || `Usuário #${u.id}`,
+              sector: String(u.sector || '').trim().toLowerCase()
+            }))
+            .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+          state.userMap = new Map(state.allUsers.map((u) => [u.id, u.name]));
+          renderUserCheckboxes();
+        }
+      }
+
+      function getDateRangeParam() {
+        if ($('filterPeriod').value === 'custom' && state.customStart && state.customEnd) {
+          return [state.customStart, state.customEnd];
+        }
+        return `last ${state.periodDays} days`;
+      }
+
+      async function fetchRealData() {
+        const badge = $('statusBadge');
+        badge.textContent = 'Atualizando...';
+        badge.className = 'status-pill status-demo';
+        showAlert('');
+
+        if (state.isDemo) {
+          state.rawChats = generateDemoChats(state.periodDays);
+          state.tmrByUser = new Map();
+          state.tmrGlobalAvg = 115;
+          badge.textContent = 'Modo Demo';
+          badge.className = 'status-pill status-demo';
+          showAlert('Modo Demo ativo: exibindo dados simulados.');
+          return;
+        }
+
+        if (!state.config.mcpToken) {
+          state.rawChats = [];
+          state.tmrByUser = new Map();
+          state.tmrGlobalAvg = 0;
+          badge.textContent = 'Sem Token MCP';
+          badge.className = 'status-pill status-error';
+          showAlert('Configure o Token MCP nas configurações da extensão para carregar os dados reais da instância.');
+          return;
+        }
+
+        const dateRange = getDateRangeParam();
         const filters = [];
         if (state.sector !== 'todos') {
-          filters.push({ member: 'Chathistory.distributionfilter', operator: 'equals', values: [state.sector] });
-        }
-        const res = await callUpChatMcp('reports_run_query', {
-          query: {
-            dimensions: [
-              'Chathistory.id',
-              'Chathistory.begintime',
-              'Chathistory.status',
-              'Chathistory.distributionfilter',
-              'Chathistory.close_fk_user',
-              'Chathistory.initiatedby',
-              'Chathistory.firstresponsetime',
-              'Chathistory.endtime'
-            ],
-            filters,
-            timeDimensions: [{ dimension: 'Chathistory.begintime', dateRange }],
-            limit: 5000
+          if (state.sector === 'financeiro') {
+            filters.push({ member: 'Chathistory.distributionfilter', operator: 'equals', values: ['financeiro', 'FInanceiro'] });
+          } else {
+            filters.push({ member: 'Chathistory.distributionfilter', operator: 'equals', values: [state.sector] });
           }
-        });
-        const rows = res && Array.isArray(res.data) ? res.data : [];
-        if (!rows.length) return generateDemoChats(state.periodDays, state.sector);
-        return rows.map((r) => {
-          const beginMs = r['chathistory__begintime'] ? new Date(r['chathistory__begintime']).getTime() : Date.now();
-          const firstMs = r['chathistory__firstresponsetime'] ? new Date(r['chathistory__firstresponsetime']).getTime() : null;
-          const endMs = r['chathistory__endtime'] ? new Date(r['chathistory__endtime']).getTime() : null;
+        }
+
+        const [chatsRes, tmrUserRes, tmrGlobalRes] = await Promise.all([
+          callUpChatMcp('reports_run_query', {
+            query: {
+              dimensions: [
+                'Chathistory.id',
+                'Chathistory.begintime',
+                'Chathistory.status',
+                'Chathistory.distributionfilter',
+                'Chathistory.close_fk_user',
+                'Chathistory.initiatedby',
+                'Chathistory.firstresponsetime',
+                'Chathistory.endtime'
+              ],
+              filters,
+              timeDimensions: [{ dimension: 'Chathistory.begintime', dateRange }],
+              limit: 10000
+            }
+          }),
+          callUpChatMcp('reports_run_query', {
+            query: {
+              measures: ['Agentstmrstats.avgResponseTime', 'Agentstmrstats.count'],
+              dimensions: ['Agentstmrstats.fkUser'],
+              timeDimensions: [{ dimension: 'Agentstmrstats.date', dateRange }],
+              limit: 500
+            }
+          }).catch(() => ({ data: [] })),
+          callUpChatMcp('reports_run_query', {
+            query: {
+              measures: ['Agentstmrstats.avgResponseTime'],
+              timeDimensions: [{ dimension: 'Agentstmrstats.date', dateRange }]
+            }
+          }).catch(() => ({ data: [] }))
+        ]);
+
+        const rows = (chatsRes && Array.isArray(chatsRes.data)) ? chatsRes.data : [];
+        state.rawChats = rows.map((r) => {
+          const dtBegin = parseDateSafe(r['chathistory__begintime']);
+          const dtFirst = parseDateSafe(r['chathistory__firstresponsetime']);
+          const dtEnd = parseDateSafe(r['chathistory__endtime']);
+          const closeUid = r['chathistory__close_fk_user'] ? Number(r['chathistory__close_fk_user']) : 0;
+          const initUid = r['chathistory__initiatedby'] ? Number(r['chathistory__initiatedby']) : 0;
+
           return {
             id: r['chathistory__id'],
             begintime: r['chathistory__begintime'],
+            _date: dtBegin,
             status: Number(r['chathistory__status'] ?? 0),
-            distributionfilter: r['chathistory__distributionfilter'] || 'suporte',
-            close_fk_user: r['chathistory__close_fk_user'] ? Number(r['chathistory__close_fk_user']) : null,
-            initiatedby: r['chathistory__initiatedby'] ? Number(r['chathistory__initiatedby']) : null,
-            assigned_fk_user: Number(r['chathistory__initiatedby'] || r['chathistory__close_fk_user'] || 0) || null,
-            first_response_sec: firstMs ? Math.max(0, Math.round((firstMs - beginMs) / 1000)) : null,
-            duration_sec: endMs ? Math.max(0, Math.round((endMs - beginMs) / 1000)) : null,
-            avg_turn_sec: firstMs ? Math.max(15, Math.round(((firstMs - beginMs) / 1000) * 0.65)) : null
+            distributionfilter: String(r['chathistory__distributionfilter'] || '').trim().toLowerCase(),
+            close_fk_user: closeUid > 0 ? closeUid : null,
+            initiatedby: initUid > 0 ? initUid : 0,
+            first_response_sec: (dtBegin && dtFirst) ? Math.max(0, Math.round((dtFirst.getTime() - dtBegin.getTime()) / 1000)) : null,
+            duration_sec: (dtBegin && dtEnd) ? Math.max(0, Math.round((dtEnd.getTime() - dtBegin.getTime()) / 1000)) : null
           };
         });
+
+        const tmrMap = new Map();
+        ((tmrUserRes && tmrUserRes.data) || []).forEach((r) => {
+          const uid = Number(r['agentstmrstats__fk_user'] || 0);
+          if (uid > 0) {
+            tmrMap.set(uid, Number(r['agentstmrstats__avg_response_time'] || 0));
+          }
+        });
+        state.tmrByUser = tmrMap;
+
+        const gRows = (tmrGlobalRes && tmrGlobalRes.data) || [];
+        state.tmrGlobalAvg = gRows.length ? Number(gRows[0]['agentstmrstats__avg_response_time'] || 0) : 0;
+
+        badge.textContent = `Dados Reais (${state.rawChats.length} reg.)`;
+        badge.className = 'status-pill status-live';
       }
 
-      // --- Filtragem Cross-Filter ---
-      function applyBaseAndCrossFilters(chats) {
+      // Determina o dono do atendimento para contagem por atendente
+      function getOwnerId(c) {
+        if (c.initiatedby > 0) return c.initiatedby;
+        if (c.close_fk_user && c.close_fk_user > 0) return c.close_fk_user;
+        return null;
+      }
+
+      function applyFilters(chats) {
         const selectedSet = state.selectedUsers;
         const { origin, status, hour, day, rangeKey, agentId } = state.cross;
         const rangeDef = rangeKey ? RANGE_DEFS.find((r) => r.key === rangeKey) : null;
 
         return chats.filter((c) => {
           if (state.sector !== 'todos' && c.distributionfilter !== state.sector) return false;
-          const ownerId = c.initiatedby || c.close_fk_user || c.assigned_fk_user;
-          if (selectedSet.size > 0 && ownerId && !selectedSet.has(ownerId)) return false;
 
-          if (origin === 'received' && c.initiatedby) return false;
-          if (origin === 'initiated' && !c.initiatedby) return false;
+          const ownerId = getOwnerId(c);
+          if (selectedSet.size > 0) {
+            // Mantém em andamento sem close_fk_user apenas se nenhum usuário específico estiver sendo isolado pelo cross-filter
+            if (ownerId && !selectedSet.has(ownerId)) return false;
+            if (!ownerId && c.status === 0) return false;
+          }
+
+          if (origin === 'received' && c.initiatedby > 0) return false;
+          if (origin === 'initiated' && c.initiatedby === 0) return false;
           if (status === 'closed' && c.status !== 0) return false;
           if (status === 'open' && c.status !== 1) return false;
 
-          const dt = new Date(c.begintime);
-          if (hour !== null && dt.getHours() !== hour) return false;
-          if (day !== null && dt.getDay() !== day) return false;
+          const dt = c._date || parseDateSafe(c.begintime);
+          if (dt) {
+            if (hour !== null && dt.getHours() !== hour) return false;
+            if (day !== null && dt.getDay() !== day) return false;
+          }
 
           if (rangeDef) {
             if (typeof c.first_response_sec !== 'number' || !rangeDef.match(c.first_response_sec)) return false;
@@ -1187,14 +1241,12 @@
         });
       }
 
-      // --- Agregação ---
       function aggregate(filtered) {
-        const received = filtered.filter((c) => !c.initiatedby);
-        const initiated = filtered.filter((c) => Boolean(c.initiatedby));
+        const received = filtered.filter((c) => c.initiatedby === 0);
+        const initiated = filtered.filter((c) => c.initiatedby > 0);
 
         const tmprVals = received.map((c) => c.first_response_sec).filter((v) => typeof v === 'number');
         const ttmaVals = filtered.map((c) => c.duration_sec).filter((v) => typeof v === 'number');
-        const turnVals = filtered.map((c) => c.avg_turn_sec).filter((v) => typeof v === 'number');
         const avg = (arr) => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0);
 
         const hourlySum = new Array(24).fill(0);
@@ -1203,7 +1255,8 @@
 
         const sourceForTime = state.cross.origin === 'initiated' ? initiated : (received.length ? received : filtered);
         sourceForTime.forEach((c) => {
-          const dt = new Date(c.begintime);
+          const dt = c._date || parseDateSafe(c.begintime);
+          if (!dt) return;
           hourlySum[dt.getHours()] += 1;
           heatmap[dt.getDay()][dt.getHours()] += 1;
           distinctDays.add(dt.toISOString().slice(0, 10));
@@ -1222,37 +1275,54 @@
         const withinMeta = ((ranges[0].count + ranges[1].count) / tmprTotal) * 100;
         const outsideMeta = ((ranges[2].count + ranges[3].count) / tmprTotal) * 100;
 
+        // Agrupa somente pelos usuários que realmente tiveram movimento OU que estão selecionados no setor
         const byAgent = new Map();
-        SUPPORT_USERS.forEach((u) => {
-          if (state.selectedUsers.has(u.id)) {
-            byAgent.set(u.id, {
-              id: u.id, name: u.name, received: 0, initiated: 0,
-              ttmaSum: 0, ttmaCount: 0, tmprSum: 0, tmprCount: 0, turnSum: 0, turnCount: 0
+        function ensureAgent(uid) {
+          if (!byAgent.has(uid)) {
+            byAgent.set(uid, {
+              id: uid,
+              name: state.userMap.get(uid) || `Colaborador #${uid}`,
+              received: 0,
+              initiated: 0,
+              ttmaSum: 0,
+              ttmaCount: 0,
+              tmprSum: 0,
+              tmprCount: 0,
+              turnAvg: state.tmrByUser.get(uid) || 0
             });
           }
-        });
+          return byAgent.get(uid);
+        }
+
+        // Se o usuário selecionou colaboradores específicos, garante que eles apareçam (mesmo com 0, mostrando que é 0 de verdade!)
+        state.selectedUsers.forEach((uid) => ensureAgent(uid));
 
         filtered.forEach((c) => {
-          const uid = c.initiatedby || c.close_fk_user || c.assigned_fk_user;
-          if (!byAgent.has(uid)) return;
-          const row = byAgent.get(uid);
-          if (c.initiatedby) row.initiated += 1;
+          const uid = getOwnerId(c);
+          if (!uid) return;
+          const row = ensureAgent(uid);
+          if (c.initiatedby > 0) row.initiated += 1;
           else row.received += 1;
           if (typeof c.duration_sec === 'number') { row.ttmaSum += c.duration_sec; row.ttmaCount += 1; }
           if (typeof c.first_response_sec === 'number') { row.tmprSum += c.first_response_sec; row.tmprCount += 1; }
-          if (typeof c.avg_turn_sec === 'number') { row.turnSum += c.avg_turn_sec; row.turnCount += 1; }
         });
 
-        const agents = Array.from(byAgent.values()).map((a) => ({
-          ...a,
-          total: a.received + a.initiated,
-          ttmaAvg: a.ttmaCount ? a.ttmaSum / a.ttmaCount : 0,
-          tmprAvg: a.tmprCount ? a.tmprSum / a.tmprCount : 0,
-          turnAvg: a.turnCount ? a.turnSum / a.turnCount : 0
-        }));
+        const agents = Array.from(byAgent.values())
+          .filter((a) => state.selectedUsers.size > 0 || a.received > 0 || a.initiated > 0)
+          .map((a) => ({
+            ...a,
+            total: a.received + a.initiated,
+            ttmaAvg: a.ttmaCount ? a.ttmaSum / a.ttmaCount : 0,
+            tmprAvg: a.tmprCount ? a.tmprSum / a.tmprCount : 0
+          }));
 
         const grandTotalAgents = agents.reduce((acc, a) => acc + a.total, 0) || 1;
         agents.forEach((a) => { a.sharePct = (a.total / grandTotalAgents) * 100; });
+
+        let turnAvgOverall = state.tmrGlobalAvg;
+        if (state.cross.agentId !== null && state.tmrByUser.has(state.cross.agentId)) {
+          turnAvgOverall = state.tmrByUser.get(state.cross.agentId);
+        }
 
         return {
           recTotal: received.length,
@@ -1263,7 +1333,7 @@
           iniOpen: initiated.filter((c) => c.status === 1).length,
           tmprAvg: avg(tmprVals),
           ttmaAvg: avg(ttmaVals),
-          turnAvg: avg(turnVals),
+          turnAvg: turnAvgOverall,
           hourlySum,
           hourlyAvg,
           heatmap,
@@ -1275,7 +1345,6 @@
         };
       }
 
-      // --- Renderização dos Chips de Cross-Filter ---
       function renderCrossChips() {
         const chips = [];
         const { origin, status, hour, day, rangeKey, agentId } = state.cross;
@@ -1288,8 +1357,7 @@
           chips.push({ key: 'rangeKey', label: `TMPR: ${r ? r.label : rangeKey}` });
         }
         if (agentId !== null) {
-          const u = SUPPORT_USERS.find((x) => x.id === agentId);
-          chips.push({ key: 'agentId', label: `Atendente: ${u ? u.name : agentId}` });
+          chips.push({ key: 'agentId', label: `Atendente: ${state.userMap.get(agentId) || `#${agentId}`}` });
         }
 
         const bar = $('activeCrossBar');
@@ -1311,7 +1379,6 @@
         });
       }
 
-      // --- Renderização Principal ---
       function render(metrics) {
         $('kpiRecTotal').textContent = metrics.recTotal;
         $('kpiRecClosed').textContent = metrics.recClosed;
@@ -1324,20 +1391,15 @@
         $('kpiTtmaAvg').textContent = formatDuration(metrics.ttmaAvg);
         $('kpiTmrTurnsAvg').textContent = formatDuration(metrics.turnAvg);
 
-        // Destaque nos KPI cards ativos
         document.querySelectorAll('.kpi-card[data-kpi-origin]').forEach((card) => {
           const o = card.dataset.kpiOrigin;
           const s = card.dataset.kpiStatus === 'all' ? null : card.dataset.kpiStatus;
-          const active = state.cross.origin === o && state.cross.status === s;
-          card.classList.toggle('kpi-active', active);
+          card.classList.toggle('kpi-active', state.cross.origin === o && state.cross.status === s);
         });
 
-        const badge = $('statusBadge');
-        badge.textContent = state.isDemo ? 'Modo Demo' : 'Conectado UpChat';
-        badge.className = `status-pill ${state.isDemo ? 'status-demo' : 'status-live'}`;
         $('lastUpdateText').textContent = `Última atualização: ${new Date().toLocaleTimeString('pt-BR')}`;
 
-        // Item 04: Gráfico 00h-23h interativo
+        // Item 04
         const hourlyData = state.hourlyMode === 'sum' ? metrics.hourlySum : metrics.hourlyAvg;
         const maxHour = Math.max(1, ...hourlyData);
         const hourlyEl = $('hourlyChartContainer');
@@ -1355,7 +1417,7 @@
 
         hourlyEl.querySelectorAll('.vbar-col').forEach((col) => {
           const h = Number(col.dataset.hour);
-          col.addEventListener('mouseenter', (e) => showTooltip(e, `${String(h).padStart(2, '0')}h00 – ${String(h).padStart(2, '0')}h59\n${hourlyData[h]} atendimentos (${state.hourlyMode === 'sum' ? 'acumulado' : 'média/dia'})\nClique para filtrar`));
+          col.addEventListener('mouseenter', (e) => showTooltip(e, `${String(h).padStart(2, '0')}h00 – ${String(h).padStart(2, '0')}h59\n${hourlyData[h]} atendimentos\nClique para filtrar`));
           col.addEventListener('mousemove', moveTooltip);
           col.addEventListener('mouseleave', hideTooltip);
           col.addEventListener('click', () => {
@@ -1364,7 +1426,7 @@
           });
         });
 
-        // Item 07: Faixas TMPR interativas
+        // Item 07
         $('slaWithinBadge').textContent = `Dentro da meta (<5m): ${formatPct(metrics.withinMeta)}`;
         $('slaOutsideBadge').textContent = `Fora da meta (≥5m): ${formatPct(metrics.outsideMeta)}`;
         const tmprTotal = Math.max(1, metrics.tmprTotal);
@@ -1393,7 +1455,7 @@
           });
         });
 
-        // Item 05: Mapa de Calor 7x24 interativo
+        // Item 05 Heatmap
         let maxHeat = 1;
         metrics.heatmap.forEach((row) => row.forEach((v) => { if (v > maxHeat) maxHeat = v; }));
         let hmHtml = '<div class="heatmap-grid"><div></div>';
@@ -1445,7 +1507,7 @@
           });
         });
 
-        // Item 08: Tabela Ordenável + Busca + Totais + Barras Horizontais
+        // Item 08 Tabela + Barras
         const term = state.searchTerm.trim().toLowerCase();
         const sortedAgents = [...metrics.agents]
           .filter((a) => !term || a.name.toLowerCase().includes(term))
@@ -1498,7 +1560,6 @@
           });
         });
 
-        // Barras horizontais empilhadas
         const maxAgentTotal = Math.max(1, ...sortedAgents.map((a) => a.total));
         const barsEl = $('agentBarsContainer');
         barsEl.innerHTML = sortedAgents.map((a) => {
@@ -1535,25 +1596,27 @@
       }
 
       function refreshView() {
-        const filtered = applyBaseAndCrossFilters(state.rawChats);
+        const filtered = applyFilters(state.rawChats);
         const metrics = aggregate(filtered);
         render(metrics);
       }
 
       async function loadAndRender() {
         try {
-          state.rawChats = await fetchRealOrDemoChats();
+          await fetchRealData();
         } catch (err) {
-          console.warn('Usando Modo Demo:', err);
-          state.isDemo = true;
-          state.rawChats = generateDemoChats(state.periodDays, state.sector);
+          console.error('Erro ao buscar dados reais:', err);
+          $('statusBadge').textContent = 'Erro na coleta';
+          $('statusBadge').className = 'status-pill status-error';
+          showAlert(`Erro ao consultar os dados reais no UpChat: ${err.message || err}`);
+          state.rawChats = [];
         }
         refreshView();
       }
 
       function renderUserCheckboxes() {
         const listEl = $('usersCheckboxList');
-        listEl.innerHTML = SUPPORT_USERS.map((u) => {
+        listEl.innerHTML = state.allUsers.map((u) => {
           const checked = state.selectedUsers.has(u.id) ? 'checked' : '';
           return `
             <label class="user-check-item">
@@ -1562,14 +1625,14 @@
             </label>
           `;
         }).join('');
-        $('selectedUsersCount').textContent = state.selectedUsers.size;
+        $('selectedUsersCount').textContent = state.selectedUsers.size > 0 ? state.selectedUsers.size : 'Todos';
 
         listEl.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
           cb.addEventListener('change', () => {
             const id = Number(cb.value);
             if (cb.checked) state.selectedUsers.add(id);
             else state.selectedUsers.delete(id);
-            $('selectedUsersCount').textContent = state.selectedUsers.size;
+            $('selectedUsersCount').textContent = state.selectedUsers.size > 0 ? state.selectedUsers.size : 'Todos';
             refreshView();
           });
         });
@@ -1580,21 +1643,16 @@
         const lines = [headers.join(';')];
         state.lastAgentRows.forEach((a) => {
           lines.push([
-            `"${a.name}"`,
-            a.received,
-            a.initiated,
-            a.total,
-            formatPct(a.sharePct),
-            formatDuration(a.ttmaAvg),
-            formatDuration(a.tmprAvg),
-            formatDuration(a.turnAvg)
+            `"${a.name}"`, a.received, a.initiated, a.total,
+            formatPct(a.sharePct), formatDuration(a.ttmaAvg),
+            formatDuration(a.tmprAvg), formatDuration(a.turnAvg)
           ].join(';'));
         });
         const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `dashboard-suporte-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.download = `dashboard-${state.sector}-${new Date().toISOString().slice(0, 10)}.csv`;
         a.click();
         URL.revokeObjectURL(url);
       }
@@ -1603,16 +1661,34 @@
         $('filterPeriod').addEventListener('change', (e) => {
           const val = e.target.value;
           const wrap = $('customDateWrap');
-          if (val === 'custom') wrap.classList.remove('hidden');
-          else {
+          if (val === 'custom') {
+            wrap.classList.remove('hidden');
+          } else {
             wrap.classList.add('hidden');
             state.periodDays = Number(val);
             loadAndRender();
           }
         });
 
+        $('dateStart').addEventListener('change', (e) => {
+          state.customStart = e.target.value;
+          if (state.customStart && state.customEnd) loadAndRender();
+        });
+        $('dateEnd').addEventListener('change', (e) => {
+          state.customEnd = e.target.value;
+          if (state.customStart && state.customEnd) loadAndRender();
+        });
+
         $('filterSector').addEventListener('change', (e) => {
           state.sector = e.target.value;
+          state.cross.agentId = null;
+          // Quando escolhe Suporte, pré-seleciona os 14 do Suporte; para outros setores ou Todos, libera todos os usuários daquele setor
+          if (state.sector === 'suporte') {
+            state.selectedUsers = new Set(DEFAULT_SUPPORT_IDS);
+          } else {
+            state.selectedUsers.clear();
+          }
+          renderUserCheckboxes();
           loadAndRender();
         });
 
@@ -1628,11 +1704,6 @@
           $('btnHourlyAvg').classList.add('active');
           $('btnHourlySum').classList.remove('active');
           refreshView();
-        });
-
-        $('btnToggleDemo').addEventListener('click', () => {
-          state.isDemo = !state.isDemo;
-          loadAndRender();
         });
 
         $('btnRefresh').addEventListener('click', loadAndRender);
@@ -1694,12 +1765,12 @@
         });
 
         $('btnSelectAllUsers').addEventListener('click', () => {
-          state.selectedUsers = new Set(DEFAULT_SELECTED_IDS);
+          state.selectedUsers = new Set(state.allUsers.map((u) => u.id));
           renderUserCheckboxes();
           refreshView();
         });
         $('btnSelectDefaultUsers').addEventListener('click', () => {
-          state.selectedUsers = new Set(DEFAULT_SELECTED_IDS);
+          state.selectedUsers = new Set(DEFAULT_SUPPORT_IDS);
           renderUserCheckboxes();
           refreshView();
         });
@@ -1710,18 +1781,21 @@
         });
       }
 
-      // Inicialização via SDK oficial UpChat (omni.ready) ou standalone local
       renderUserCheckboxes();
       bindEvents();
 
       if (window.omni && typeof window.omni.ready === 'function') {
         window.omni.ready(async (ctx) => {
           const c = (ctx && ctx.config) || {};
-          if (typeof c.demo === 'boolean') state.isDemo = c.demo;
+          state.isDemo = c.demo === true;
           if (c.mcpToken) state.config.mcpToken = String(c.mcpToken).trim();
           const dom = String(c.apiUrl || (ctx.instance && ctx.instance.domain) || '').trim().replace(/\/+$/, '');
           if (dom) state.config.apiUrl = /^https?:\/\//i.test(dom) ? dom : `https://${dom}`;
-          if (c.setorPadrao) state.sector = String(c.setorPadrao);
+          if (c.setorPadrao) {
+            state.sector = String(c.setorPadrao).toLowerCase();
+            $('filterSector').value = state.sector;
+          }
+          await loadRealUsers();
           await loadAndRender();
         });
       } else {
