@@ -1120,14 +1120,8 @@
         }
 
         const dateRange = getDateRangeParam();
+        // Não filtramos distributionfilter na query quando queremos capturar também os iniciados ativamente (que vêm com distributionfilter vazio/null)
         const filters = [];
-        if (state.sector !== 'todos') {
-          if (state.sector === 'financeiro') {
-            filters.push({ member: 'Chathistory.distributionfilter', operator: 'equals', values: ['financeiro', 'FInanceiro'] });
-          } else {
-            filters.push({ member: 'Chathistory.distributionfilter', operator: 'equals', values: [state.sector] });
-          }
-        }
 
         const [chatsRes, tmrUserRes, tmrGlobalRes] = await Promise.all([
           callUpChatMcp('reports_run_query', {
@@ -1213,7 +1207,15 @@
         const rangeDef = rangeKey ? RANGE_DEFS.find((r) => r.key === rangeKey) : null;
 
         return chats.filter((c) => {
-          if (state.sector !== 'todos' && c.distributionfilter !== state.sector) return false;
+          if (state.sector !== 'todos') {
+            // Recebidos: exige que o distributionfilter bata com o setor.
+            // Iniciados ativamente: se distributionfilter vier vazio/null (comum ao iniciar contato ativo), aceita e deixa o filtro de colaboradores decidir.
+            if (c.initiatedby === 0) {
+              if (c.distributionfilter !== state.sector) return false;
+            } else if (c.distributionfilter && c.distributionfilter !== state.sector) {
+              return false;
+            }
+          }
 
           const ownerId = getOwnerId(c);
           if (selectedSet.size > 0) {
