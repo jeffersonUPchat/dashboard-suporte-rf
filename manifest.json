@@ -1,7 +1,7 @@
 {
   "manifestVersion": 1,
   "id": "upchat.dashboard-suporte-rf",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "sdk": "1.x",
   "name": "Métricas de Atendimento - Suporte",
   "description": "Dashboard analítico interativo do setor de Suporte: recebidos vs iniciados, curva horária 00h–23h, mapa de calor semanal, distribuição de TMPR e desempenho por atendente.",

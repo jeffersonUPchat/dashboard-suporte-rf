@@ -1082,6 +1082,21 @@
             }))
             .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
           state.userMap = new Map(state.allUsers.map((u) => [u.id, u.name]));
+
+          // Remove usuários excluídos/inativos e inclui automaticamente novos usuários ativos do setor atual
+          const activeIds = new Set(state.allUsers.map((u) => u.id));
+          if (state.sector === 'suporte') {
+            const nextSelected = new Set();
+            state.selectedUsers.forEach((id) => {
+              if (activeIds.has(id)) nextSelected.add(id);
+            });
+            state.allUsers.forEach((u) => {
+              if (u.sector === 'suporte') nextSelected.add(u.id);
+            });
+            state.selectedUsers = nextSelected;
+          } else {
+            state.selectedUsers.clear();
+          }
           renderUserCheckboxes();
         }
       }
