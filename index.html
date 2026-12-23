@@ -1108,6 +1108,60 @@
         return `last ${state.periodDays} days`;
       }
 
+      async function fetchPagedChathistory(dimensions, dateRange, filters, onProgress) {
+        const PAGE_SIZE = 5000;
+        const MAX_PAGES = 40; // até 200.000 registros
+        const byId = new Map();
+        let offset = 0;
+        let truncated = false;
+
+        for (let page = 0; page < MAX_PAGES; page++) {
+          const res = await callUpChatMcp('reports_run_query', {
+            query: {
+              dimensions,
+              filters,
+              timeDimensions: [{ dimension: 'Chathistory.begintime', dateRange }],
+              order: { 'Chathistory.id': 'asc' },
+              limit: PAGE_SIZE,
+              offset
+            }
+          });
+          const rows = (res && Array.isArray(res.data)) ? res.data : [];
+          if (!rows.length) break;
+
+          let added = 0;
+          for (const r of rows) {
+            const id = r['chathistory__id'];
+            if (id !== undefined && id !== null) {
+              if (!byId.has(id)) {
+                byId.set(id, r);
+                added += 1;
+              }
+            } else {
+              byId.set(`__idx_${offset}_${added}`, r);
+              added += 1;
+            }
+          }
+
+          if (typeof onProgress === 'function') {
+            onProgress(byId.size, page + 1);
+          }
+
+          // Se não trouxe registros novos, o servidor provavelmente ignorou offset ou chegamos ao fim
+          if (added === 0) break;
+          // Se veio menos que o tamanho solicitado, não há mais páginas (salvo se o teto do servidor for menor e exatamente redondo)
+          if (rows.length < PAGE_SIZE) {
+            // Checagem extra: se veio exatamente 1000, 2000 ou 2500, pode ser teto do servidor; tenta mais uma página
+            const serverCapCandidates = [1000, 2000, 2500];
+            if (!serverCapCandidates.includes(rows.length)) break;
+          }
+          offset += rows.length;
+          if (page === MAX_PAGES - 1) truncated = true;
+        }
+
+        return { rows: Array.from(byId.values()), truncated };
+      }
+
       async function fetchRealData() {
         const badge = $('statusBadge');
         badge.textContent = 'Atualizando...';
@@ -1135,27 +1189,59 @@
         }
 
         const dateRange = getDateRangeParam();
-        // Não filtramos distributionfilter na query quando queremos capturar também os iniciados ativamente (que vêm com distributionfilter vazio/null)
-        const filters = [];
+        const chatDimensions = [
+          'Chathistory.id',
+          'Chathistory.begintime',
+          'Chathistory.status',
+          'Chathistory.distributionfilter',
+          'Chathistory.close_fk_user',
+          'Chathistory.initiatedby',
+          'Chathistory.firstresponsetime',
+          'Chathistory.endtime'
+        ];
+
+        const onProgress = (count, pages) => {
+          badge.textContent = `Carregando (${count} reg. / pág. ${pages})...`;
+        };
+
+        async function loadAllChats() {
+          // Quando há setor específico, busca em paralelo:
+          // (A) todos do setor (distributionfilter = setor)
+          // (B) todos iniciados ativamente (initiatedby > 0) — pois costumam vir com distributionfilter vazio/null
+          // Evita estourar o limite de linhas com chats de outros setores/bots.
+          if (state.sector !== 'todos') {
+            try {
+              const [sectorRes, initRes] = await Promise.all([
+                fetchPagedChathistory(
+                  chatDimensions,
+                  dateRange,
+                  [{ member: 'Chathistory.distributionfilter', operator: 'equals', values: [state.sector] }],
+                  onProgress
+                ),
+                fetchPagedChathistory(
+                  chatDimensions,
+                  dateRange,
+                  [{ member: 'Chathistory.initiatedby', operator: 'gt', values: ['0'] }],
+                  onProgress
+                )
+              ]);
+              const merged = new Map();
+              for (const r of sectorRes.rows) merged.set(r['chathistory__id'], r);
+              for (const r of initRes.rows) merged.set(r['chathistory__id'], r);
+              return {
+                rows: Array.from(merged.values()),
+                truncated: sectorRes.truncated || initRes.truncated
+              };
+            } catch (err) {
+              console.warn('Filtro server-side falhou, usando busca paginada completa:', err);
+            }
+          }
+
+          return fetchPagedChathistory(chatDimensions, dateRange, [], onProgress);
+        }
 
         const [chatsRes, tmrUserRes, tmrGlobalRes] = await Promise.all([
-          callUpChatMcp('reports_run_query', {
-            query: {
-              dimensions: [
-                'Chathistory.id',
-                'Chathistory.begintime',
-                'Chathistory.status',
-                'Chathistory.distributionfilter',
-                'Chathistory.close_fk_user',
-                'Chathistory.initiatedby',
-                'Chathistory.firstresponsetime',
-                'Chathistory.endtime'
-              ],
-              filters,
-              timeDimensions: [{ dimension: 'Chathistory.begintime', dateRange }],
-              limit: 10000
-            }
-          }),
+          loadAllChats(),
           callUpChatMcp('reports_run_query', {
             query: {
               measures: ['Agentstmrstats.avgResponseTime', 'Agentstmrstats.count'],
@@ -1172,7 +1258,7 @@
           }).catch(() => ({ data: [] }))
         ]);
 
-        const rows = (chatsRes && Array.isArray(chatsRes.data)) ? chatsRes.data : [];
+        const rows = (chatsRes && Array.isArray(chatsRes.rows)) ? chatsRes.rows : [];
         state.rawChats = rows.map((r) => {
           const dtBegin = parseDateSafe(r['chathistory__begintime']);
           const dtFirst = parseDateSafe(r['chathistory__firstresponsetime']);
@@ -1205,8 +1291,14 @@
         const gRows = (tmrGlobalRes && tmrGlobalRes.data) || [];
         state.tmrGlobalAvg = gRows.length ? Number(gRows[0]['agentstmrstats__avg_response_time'] || 0) : 0;
 
-        badge.textContent = `Dados Reais (${state.rawChats.length} reg.)`;
-        badge.className = 'status-pill status-live';
+        if (chatsRes && chatsRes.truncated) {
+          badge.textContent = `Dados Reais (${state.rawChats.length}+ reg.)`;
+          badge.className = 'status-pill status-demo';
+          showAlert('Atenção: o período selecionado é muito grande e atingiu o limite máximo de paginação. Reduza o intervalo de datas para garantir 100% dos registros.');
+        } else {
+          badge.textContent = `Dados Reais (${state.rawChats.length} reg.)`;
+          badge.className = 'status-pill status-live';
+        }
       }
 
       // Determina o dono do atendimento para contagem por atendente
