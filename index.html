@@ -1147,13 +1147,16 @@
             onProgress(byId.size, page + 1);
           }
 
-          // Se não trouxe registros novos, o servidor provavelmente ignorou offset ou chegamos ao fim
-          if (added === 0) break;
-          // Se veio menos que o tamanho solicitado, não há mais páginas (salvo se o teto do servidor for menor e exatamente redondo)
+          // Se não trouxe registros novos: se a página anterior veio cheia (>=1000 ou múltiplo de 1000),
+          // pode indicar que o servidor ignorou offset -> sinaliza truncamento para avisar o usuário.
+          if (added === 0) {
+            if (offset > 0 && rows.length >= 1000) truncated = true;
+            break;
+          }
+          // Se veio menos que PAGE_SIZE, só encerra se não parecer teto fixo do servidor (múltiplo de 500 >= 1000)
           if (rows.length < PAGE_SIZE) {
-            // Checagem extra: se veio exatamente 1000, 2000 ou 2500, pode ser teto do servidor; tenta mais uma página
-            const serverCapCandidates = [1000, 2000, 2500];
-            if (!serverCapCandidates.includes(rows.length)) break;
+            const pareceTetoServidor = rows.length >= 1000 && rows.length % 500 === 0;
+            if (!pareceTetoServidor) break;
           }
           offset += rows.length;
           if (page === MAX_PAGES - 1) truncated = true;
@@ -1205,33 +1208,16 @@
         };
 
         async function loadAllChats() {
-          // Quando há setor específico, busca em paralelo:
-          // (A) todos do setor (distributionfilter = setor)
-          // (B) todos iniciados ativamente (initiatedby > 0) — pois costumam vir com distributionfilter vazio/null
-          // Evita estourar o limite de linhas com chats de outros setores/bots.
+          // Quando há setor específico, filtra apenas pelo distributionfilter do setor
+          // para bater exatamente com a dashboard nativa de métricas do UpChat.
           if (state.sector !== 'todos') {
             try {
-              const [sectorRes, initRes] = await Promise.all([
-                fetchPagedChathistory(
-                  chatDimensions,
-                  dateRange,
-                  [{ member: 'Chathistory.distributionfilter', operator: 'equals', values: [state.sector] }],
-                  onProgress
-                ),
-                fetchPagedChathistory(
-                  chatDimensions,
-                  dateRange,
-                  [{ member: 'Chathistory.initiatedby', operator: 'gt', values: ['0'] }],
-                  onProgress
-                )
-              ]);
-              const merged = new Map();
-              for (const r of sectorRes.rows) merged.set(r['chathistory__id'], r);
-              for (const r of initRes.rows) merged.set(r['chathistory__id'], r);
-              return {
-                rows: Array.from(merged.values()),
-                truncated: sectorRes.truncated || initRes.truncated
-              };
+              return await fetchPagedChathistory(
+                chatDimensions,
+                dateRange,
+                [{ member: 'Chathistory.distributionfilter', operator: 'equals', values: [state.sector] }],
+                onProgress
+              );
             } catch (err) {
               console.warn('Filtro server-side falhou, usando busca paginada completa:', err);
             }
@@ -1301,9 +1287,10 @@
         }
       }
 
-      // Determina o dono do atendimento para contagem por atendente
+      // Determina o dono do atendimento para contagem por atendente.
+      // No UpChat, initiatedby é uma flag (0/1 ou != 0), não o ID confiável do atendente;
+      // a atribuição correta que bate com a dashboard nativa é sempre close_fk_user.
       function getOwnerId(c) {
-        if (c.initiatedby > 0) return c.initiatedby;
         if (c.close_fk_user && c.close_fk_user > 0) return c.close_fk_user;
         return null;
       }
@@ -1315,13 +1302,7 @@
 
         return chats.filter((c) => {
           if (state.sector !== 'todos') {
-            // Recebidos: exige que o distributionfilter bata com o setor.
-            // Iniciados ativamente: se distributionfilter vier vazio/null (comum ao iniciar contato ativo), aceita e deixa o filtro de colaboradores decidir.
-            if (c.initiatedby === 0) {
-              if (c.distributionfilter !== state.sector) return false;
-            } else if (c.distributionfilter && c.distributionfilter !== state.sector) {
-              return false;
-            }
+            if (c.distributionfilter !== state.sector) return false;
           }
 
           const ownerId = getOwnerId(c);
